@@ -6,6 +6,13 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 
+// Request logger middleware
+app.use((req, res, next) => {
+  const timestamp = new Date().toISOString();
+  console.log(`[${timestamp}] ${req.method} ${req.url}`);
+  next();
+});
+
 // Middleware
 app.use(cors({
   origin: process.env.FRONTEND_URL || '*', // Replace with your frontend URL in production
