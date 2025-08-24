@@ -14,6 +14,19 @@ app.use(cors({
 }));
 app.use(bodyParser.json());
 
+// Root path route
+app.get('/', (req, res) => {
+  res.json({
+    message: 'Welcome to the Todo API',
+    endpoints: {
+      root: '/',
+      health: '/health',
+      vladik: '/vladik',
+      twoParams: '/two-param-route/:id/:text'
+    }
+  });
+});
+
 // Basic health check route
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running.' });
