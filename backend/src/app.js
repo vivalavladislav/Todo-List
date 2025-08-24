@@ -44,17 +44,44 @@ app.get('/vladik', (req, res) => {
   res.json({ status: 'ok', message: 'Vladik, hello.' });
 });
 
+// Catch malformed two-param-route requests
+app.get('/two-param-route', (req, res) => {
+  res.status(400).json({ 
+    error: 'Missing parameters',
+    usage: '/two-param-route/:id/:text',
+    example: '/two-param-route/42/hello'
+  });
+});
+
+app.get('/two-param-route/:id', (req, res) => {
+  res.status(400).json({ 
+    error: 'Missing text parameter',
+    usage: '/two-param-route/:id/:text',
+    example: '/two-param-route/42/hello'
+  });
+});
+
 // Route that takes integer and string parameters
 app.get('/two-param-route/:id/:text', (req, res) => {
   const num = parseInt(req.params.id);
   const text = req.params.text;
   
   if (isNaN(num)) {
-    return res.status(400).json({ error: 'First parameter must be a valid number' });
+    return res.status(400).json({ 
+      error: 'First parameter must be a valid number',
+      receivedValue: req.params.id,
+      usage: '/two-param-route/:id/:text',
+      example: '/two-param-route/42/hello'
+    });
   }
   
   if (!text || text.trim().length === 0) {
-    return res.status(400).json({ error: 'Second parameter must be a non-empty string' });
+    return res.status(400).json({ 
+      error: 'Second parameter must be a non-empty string',
+      receivedValue: text,
+      usage: '/two-param-route/:id/:text',
+      example: '/two-param-route/42/hello'
+    });
   }
   
   res.json({ 
