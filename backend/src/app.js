@@ -1,27 +1,29 @@
 const express = require('express');
+const cors = require('cors');
 const bodyParser = require('body-parser');
-const routes = require('./routes');
-const middleware = require('./middleware');
-const config = require('./config');
+const todoRoutes = require('./routes/todos');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-// Middleware setup
+// Middleware
+app.use(cors());
 app.use(bodyParser.json());
-app.use(middleware.someMiddleware); // Example middleware
 
-// Routes setup
-app.use('/api', routes);
+// Routes
+app.use('/api/todos', todoRoutes);
+
+// Basic health check route
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Server is running' });
+});
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-    console.error(err.stack);
-    res.status(500).send('Something broke!');
+  console.error(err.stack);
+  res.status(500).json({ error: 'Something went wrong!' });
 });
 
-const PORT = config.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
-
-module.exports = app;
