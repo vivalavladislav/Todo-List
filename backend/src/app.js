@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
-const todoRoutes = require('./routes/todos');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,12 +9,37 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(bodyParser.json());
 
-// Routes
-app.use('/api/todos', todoRoutes);
-
 // Basic health check route
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Vladik, Server is running' });
+  res.json({ status: 'ok', message: 'Server is running.' });
+});
+
+// Basic health check route
+app.get('/vladik', (req, res) => {
+  res.json({ status: 'ok', message: 'Vladik, hello.' });
+});
+
+// Route that takes integer and string parameters
+app.get('/two-param-route/:id/:text', (req, res) => {
+  const num = parseInt(req.params.id);
+  const text = req.params.text;
+  
+  if (isNaN(num)) {
+    return res.status(400).json({ error: 'First parameter must be a valid number' });
+  }
+  
+  if (!text || text.trim().length === 0) {
+    return res.status(400).json({ error: 'Second parameter must be a non-empty string' });
+  }
+  
+  res.json({ 
+    number: num,
+    text: text,
+    doubled: num * 2,
+    isEven: num % 2 === 0,
+    textLength: text.length,
+    combined: `${text} ${num}`
+  });
 });
 
 // Error handling middleware
