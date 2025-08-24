@@ -15,7 +15,7 @@ app.use('/api/todos', todoRoutes);
 
 // Basic health check route
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Server is running' });
+  res.json({ status: 'ok', message: 'Vladik, Server is running' });
 });
 
 // Error handling middleware
