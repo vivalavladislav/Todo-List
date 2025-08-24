@@ -5,6 +5,7 @@ const bodyParser = require('body-parser');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+
 // Middleware
 app.use(cors({
   origin: process.env.FRONTEND_URL || '*', // Replace with your frontend URL in production
