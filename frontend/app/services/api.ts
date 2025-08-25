@@ -6,7 +6,7 @@ interface ApiResponse {
 }
 
 export const makeHttpRequest = async (baseUrl: string): Promise<ApiResponse> => {
-  const url = `${baseUrl}/health`;
+  const url = `${baseUrl}/`;
   try {
     const response = await fetch(url, {
       method: 'GET',

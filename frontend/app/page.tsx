@@ -39,12 +39,6 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-4">
       <div className="flex flex-col items-center gap-4">
-        <button
-          onClick={handleClick}
-          className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-        >
-          Check API health
-        </button>
         <select
           value={selectedUrl}
           onChange={handleUrlChange}
@@ -53,6 +47,12 @@ export default function Home() {
           <option value={urls.local}>{urls.local}</option>
           <option value={urls.azure}>{urls.azure}</option>
         </select>
+        <button
+          onClick={handleClick}
+          className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+        >
+          Check API health
+        </button>
       </div>
       <textarea
         value={response.timestamp ? `Timestamp: ${response.timestamp}\n\nResponse:\n${response.data}` : ''}
