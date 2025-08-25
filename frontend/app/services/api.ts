@@ -1,18 +1,21 @@
 interface ApiResponse {
-  // Define your expected API response structure here
-  // For example:
   data?: any;
   message?: string;
+  url?: string;
 }
 
-export const makeHttpRequest = async (): Promise<ApiResponse> => {
+export const makeHttpRequest = async (baseUrl: string): Promise<ApiResponse> => {
+  const url = `${baseUrl}/health`;
   try {
-    const response = await fetch('http://localhost:3000/health', {
+    const response = await fetch(url, {
       method: 'GET',
     });
     const data: ApiResponse = await response.json();
     console.log('Response:', data);
-    return data;
+    return {
+      ...data,
+      url: url
+    };
   } catch (error) {
     console.error('Error:', error);
     throw error;
