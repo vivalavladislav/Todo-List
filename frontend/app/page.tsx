@@ -120,7 +120,7 @@ export default function Home() {
             </div>
           ) : (
             <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-              No notes available. Click "Get all notes" to fetch notes.
+              No notes available. Click &quot;Get all notes&quot; to fetch notes.
             </p>
           )}
         </div>
