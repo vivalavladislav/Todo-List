@@ -10,6 +10,9 @@ const db = require('./config/database');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
 // Initialize database connection
 db.init().catch(console.error);
 
@@ -23,7 +26,6 @@ app.get('/api/notes', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 
 // Request logger middleware
 app.use((req, res, next) => {
@@ -52,6 +54,27 @@ app.get('/', (req, res) => {
     }
   });
 });
+
+// Route to create a new note
+app.post('/api/notes', async (req, res) => {
+    try {
+        if (!req.body.payload) {
+            return res.status(400).json({ error: 'Payload is required' });
+        }
+
+        const noteData = {
+            id: req.body.id || Date.now().toString(), // Use provided ID or generate timestamp-based ID
+            payload: req.body.payload
+        };
+
+        const result = await db.createNote(noteData);
+        res.status(201).json(result);
+    } catch (error) {
+        console.error('Error creating note:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 
 // Basic health check route
 app.get('/health', (req, res) => {
