@@ -36,6 +36,7 @@ class Database {
 
             // Verify connection with a health check
             await this.healthCheck();
+            // await this.createNote();
         } catch (error) {
             console.error('Error initializing database:', error);
             throw error;
@@ -44,6 +45,51 @@ class Database {
 
     getCollection() {
         return this.collection;
+    }
+
+    async getAllNotes() {
+        try {
+            if (!this.collection) {
+                throw new Error('Database collection not initialized');
+            }
+
+            const notes = await this.collection.find({}).toArray();
+            console.log(`Retrieved ${notes.length} notes`);
+            return {
+                success: true,
+                notes: notes
+            };
+        } catch (error) {
+            console.error('Error retrieving notes:', error);
+            throw error;
+        }
+    }
+
+    async createNote(noteData = { id: "-1", payload: "First note" }) {
+        try {
+            if (!this.collection) {
+                throw new Error('Database collection not initialized');
+            }
+
+            // Add timestamp to the note
+            const noteWithTimestamp = {
+                ...noteData,
+                createdAt: new Date(),
+                updatedAt: new Date()
+            };
+
+            const result = await this.collection.insertOne(noteWithTimestamp);
+            console.log('Note created successfully:', result.insertedId);
+            
+            return {
+                success: true,
+                id: result.insertedId,
+                note: noteWithTimestamp
+            };
+        } catch (error) {
+            console.error('Error creating note:', error);
+            throw error;
+        }
     }
 
     async healthCheck() {

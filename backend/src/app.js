@@ -13,6 +13,17 @@ const PORT = process.env.PORT || 3000;
 // Initialize database connection
 db.init().catch(console.error);
 
+// Route to get all notes
+app.get('/api/notes', async (req, res) => {
+    try {
+        const result = await db.getAllNotes();
+        res.json(result);
+    } catch (error) {
+        console.error('Error getting notes:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 
 // Request logger middleware
 app.use((req, res, next) => {
