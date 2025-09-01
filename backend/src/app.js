@@ -1,9 +1,17 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const path = require('path');
+
+// Configure dotenv with explicit path to .env file
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+const db = require('./config/database');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Initialize database connection
+db.init().catch(console.error);
 
 
 // Request logger middleware
