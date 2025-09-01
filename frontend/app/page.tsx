@@ -22,6 +22,7 @@ interface NotesResponse {
 export default function Home() {
   const [response, setResponse] = useState<ResponseData>({ timestamp: '', data: '' });
   const [notes, setNotes] = useState<Note[]>([]);
+  const [newNote, setNewNote] = useState<string>('');
   const [selectedUrl, setSelectedUrl] = useState<string>('http://localhost:3000');
 
   const urls = {
@@ -70,6 +71,40 @@ export default function Home() {
     }
   };
 
+  const handlePostNote = async () => {
+    if (!newNote.trim()) {
+      setResponse({
+        timestamp: new Date().toLocaleString(),
+        data: 'Please enter a note before posting'
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch(`${selectedUrl}/api/notes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ payload: newNote }),
+      });
+
+      const data = await response.json();
+      setNewNote(''); // Clear the input field
+      handleGetNotes(); // Refresh the notes list
+      setResponse({
+        timestamp: new Date().toLocaleString(),
+        data: 'Note posted successfully!'
+      });
+    } catch (error) {
+      console.error('Error posting note:', error);
+      setResponse({
+        timestamp: new Date().toLocaleString(),
+        data: `Error posting note: ${error instanceof Error ? error.message : String(error)}`
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-4">
       <div className="flex flex-col items-center gap-4">
@@ -81,19 +116,38 @@ export default function Home() {
           <option value={urls.local}>{urls.local}</option>
           <option value={urls.azure}>{urls.azure}</option>
         </select>
-        <div className="flex gap-4">
-          <button
-            onClick={handleClick}
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-          >
-            Check API health
-          </button>
-          <button
-            onClick={handleGetNotes}
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-          >
-            Get all notes
-          </button>
+        <div className="flex flex-col gap-4">
+          <div className="flex gap-4">
+            <button
+              onClick={handleClick}
+              className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+            >
+              Check API health
+            </button>
+            <button
+              onClick={handleGetNotes}
+              className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+            >
+              Get all notes
+            </button>
+          </div>
+          
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newNote}
+              onChange={(e) => setNewNote(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handlePostNote()}
+              placeholder="Enter your note here..."
+              className="flex-1 p-2 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
+            />
+            <button
+              onClick={handlePostNote}
+              className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 px-4"
+            >
+              Post Note
+            </button>
+          </div>
         </div>
       </div>
       <div className="flex flex-col gap-4 w-96">
