@@ -62,8 +62,7 @@ app.post('/api/notes', async (req, res) => {
         }
 
         const noteData = {
-            id: req.body.id || Date.now().toString(), // Use provided ID or generate timestamp-based ID
-            payload: req.body.payload
+          payload: req.body.payload
         };
 
         const result = await db.createNote(noteData);
