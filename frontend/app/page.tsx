@@ -8,7 +8,7 @@ interface ResponseData {
 }
 
 interface Note {
-  id: string;
+  _id: string;
   payload: string;
   createdAt?: string;
   updatedAt?: string;
@@ -166,7 +166,7 @@ export default function Home() {
             <div className="flex flex-col gap-2">
               {notes.map((note) => (
                 <div 
-                  key={note.id}
+                  key={note._id}
                   className="p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
                 >
                   {note.payload}
