@@ -11,8 +11,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // CORS middleware needs to be first
-app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:3001'],
+app.use(cors({  
+  origin: process.env.FRONTEND_URL || '*', // Replace with your frontend URL in production
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
