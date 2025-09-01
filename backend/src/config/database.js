@@ -8,14 +8,14 @@ class Database {
     }
 
     async init() {
-        if (!process.env.COSMOS_ENDPOINT) {
-            throw new Error('Missing required environment variable COSMOS_ENDPOINT');
+        if (!process.env.AZURE_COSMOS_CONNECTIONSTRING) {
+            throw new Error('Missing required environment variable AZURE_COSMOS_CONNECTIONSTRING');
         }
 
         try {
             console.log('Initializing MongoDB client...');
             // Create MongoDB connection string from Cosmos credentials
-            const connectionString = process.env.COSMOS_ENDPOINT;
+            const connectionString = process.env.AZURE_COSMOS_CONNECTIONSTRING;
 
             // Initialize MongoDB client
             this.client = new MongoClient(connectionString, {
