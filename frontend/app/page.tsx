@@ -42,9 +42,10 @@ export default function Home() {
         data: JSON.stringify(data, null, 2)
       });
     } catch (error: unknown) {
+      console.error('API Error:', error);
       setResponse({
         timestamp,
-        data: 'Error occurred while fetching data'
+        data: `Error occurred while fetching data: ${error instanceof Error ? error.message : String(error)}`
       });
     }
   };
