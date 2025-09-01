@@ -7,8 +7,21 @@ interface ResponseData {
   data: string;
 }
 
+interface Note {
+  id: string;
+  payload: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface NotesResponse {
+  success: boolean;
+  notes: Note[];
+}
+
 export default function Home() {
   const [response, setResponse] = useState<ResponseData>({ timestamp: '', data: '' });
+  const [notes, setNotes] = useState<Note[]>([]);
   const [selectedUrl, setSelectedUrl] = useState<string>('http://localhost:3000');
 
   const urls = {
@@ -36,6 +49,26 @@ export default function Home() {
     }
   };
 
+  const handleGetNotes = async () => {
+    try {
+      const response = await fetch(`${selectedUrl}/api/notes`);
+      const data: NotesResponse = await response.json();
+      if (data.success) {
+        setNotes(data.notes);
+        setResponse({
+          timestamp: new Date().toLocaleString(),
+          data: JSON.stringify(data.notes, null, 2)
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching notes:', error);
+      setResponse({
+        timestamp: new Date().toLocaleString(),
+        data: 'Error occurred while fetching notes'
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-4">
       <div className="flex flex-col items-center gap-4">
@@ -47,19 +80,51 @@ export default function Home() {
           <option value={urls.local}>{urls.local}</option>
           <option value={urls.azure}>{urls.azure}</option>
         </select>
-        <button
-          onClick={handleClick}
-          className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-        >
-          Check API health
-        </button>
+        <div className="flex gap-4">
+          <button
+            onClick={handleClick}
+            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+          >
+            Check API health
+          </button>
+          <button
+            onClick={handleGetNotes}
+            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+          >
+            Get all notes
+          </button>
+        </div>
       </div>
-      <textarea
-        value={response.timestamp ? `Timestamp: ${response.timestamp}\n\nResponse:\n${response.data}` : ''}
-        readOnly
-        placeholder="Response will appear here..."
-        className="w-96 h-48 p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm resize-none"
-      />
+      <div className="flex flex-col gap-4 w-96">
+        {/* API Response */}
+        <textarea
+          value={response.timestamp ? `Timestamp: ${response.timestamp}\n\nResponse:\n${response.data}` : ''}
+          readOnly
+          placeholder="Response will appear here..."
+          className="w-full h-24 p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm resize-none"
+        />
+        
+        {/* Notes List */}
+        <div className="w-full flex flex-col gap-2">
+          <h2 className="text-xl font-semibold">Notes List</h2>
+          {notes.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {notes.map((note) => (
+                <div 
+                  key={note.id}
+                  className="p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
+                >
+                  {note.payload}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-500 dark:text-gray-400 text-center py-4">
+              No notes available. Click "Get all notes" to fetch notes.
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
