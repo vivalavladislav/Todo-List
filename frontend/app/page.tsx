@@ -88,7 +88,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="flex-1 p-4">
         {/* Input Area - Centered */}
-        <div className="max-w-2xl mx-auto mb-8">
+        {/* <div className="max-w-2xl mx-auto mb-8">
           <div className="flex gap-2">
             <input
               type="text"
@@ -105,7 +105,7 @@ export default function Home() {
               Post Note
             </button>
           </div>
-        </div>
+        </div> */}
         
         {/* Notes List - Left Aligned */}
         <div className="max-w-3xl ml-4 sm:ml-8 md:ml-16 lg:ml-24">
