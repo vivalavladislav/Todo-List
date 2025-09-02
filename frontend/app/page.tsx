@@ -142,14 +142,20 @@ export default function Home() {
           <h2 className="text-xl font-semibold">Notes List</h2>
           {notes.length > 0 ? (
             <div className="flex flex-col gap-2">
-              {notes.map((note) => (
-                <div 
-                  key={note._id}
-                  className="p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
-                >
-                  {note.payload}
-                </div>
-              ))}
+              {[...notes]
+                .sort((a, b) => {
+                  const dateA = new Date(a.updatedAt || 0).getTime();
+                  const dateB = new Date(b.updatedAt || 0).getTime();
+                  return dateB - dateA;
+                })
+                .map((note) => (
+                  <div 
+                    key={note._id}
+                    className="p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
+                  >
+                    {note.payload}
+                  </div>
+                ))}
             </div>
           ) : (
             <p className="text-gray-500 dark:text-gray-400 text-center py-4">
