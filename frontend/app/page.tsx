@@ -64,7 +64,7 @@ export default function Home() {
             <select
               value={selectedUrl}
               onChange={handleUrlChange}
-              className="max-w-[400px] p-2 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm"
+              className="max-w-[130px] p-2 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm"
             >
               <option value={urls.local}>{urls.local}</option>
               <option value={urls.azure}>{urls.azure}</option>
