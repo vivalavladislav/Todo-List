@@ -45,11 +45,31 @@ app.use((req, res, next) => {
 app.get('/', (req, res) => {
   res.json({
     message: 'Welcome to the Todo API',
+    version: '1.0.0',
     endpoints: {
-      root: '/',
-      health: '/health',
-      vladik: '/vladik',
-      twoParams: '/two-param-route/:id/:text'
+      root: {
+        path: '/',
+        method: 'GET',
+        description: 'API documentation and available endpoints'
+      },
+      health: {
+        path: '/health',
+        method: 'GET',
+        description: 'Health check endpoint to verify API status'
+      },
+      getNotes: {
+        path: '/api/notes',
+        method: 'GET',
+        description: 'Retrieve all notes'
+      },
+      createNote: {
+        path: '/api/notes',
+        method: 'POST',
+        description: 'Create a new note',
+        body: {
+          payload: 'string (required) - The content of the note'
+        }
+      }
     }
   });
 });
@@ -77,61 +97,6 @@ app.post('/api/notes', async (req, res) => {
 // Basic health check route
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running.' });
-});
-
-// Basic health check route
-app.get('/vladik', (req, res) => {
-  res.json({ status: 'ok', message: 'Vladik, hello.' });
-});
-
-// Catch malformed two-param-route requests
-app.get('/two-param-route', (req, res) => {
-  res.status(400).json({ 
-    error: 'Missing parameters',
-    usage: '/two-param-route/:id/:text',
-    example: '/two-param-route/42/hello'
-  });
-});
-
-app.get('/two-param-route/:id', (req, res) => {
-  res.status(400).json({ 
-    error: 'Missing text parameter',
-    usage: '/two-param-route/:id/:text',
-    example: '/two-param-route/42/hello'
-  });
-});
-
-// Route that takes integer and string parameters
-app.get('/two-param-route/:id/:text', (req, res) => {
-  const num = parseInt(req.params.id);
-  const text = req.params.text;
-  
-  if (isNaN(num)) {
-    return res.status(400).json({ 
-      error: 'First parameter must be a valid number',
-      receivedValue: req.params.id,
-      usage: '/two-param-route/:id/:text',
-      example: '/two-param-route/42/hello'
-    });
-  }
-  
-  if (!text || text.trim().length === 0) {
-    return res.status(400).json({ 
-      error: 'Second parameter must be a non-empty string',
-      receivedValue: text,
-      usage: '/two-param-route/:id/:text',
-      example: '/two-param-route/42/hello'
-    });
-  }
-  
-  res.json({ 
-    number: num,
-    text: text,
-    doubled: num * 2,
-    isEven: num % 2 === 0,
-    textLength: text.length,
-    combined: `${text} ${num}`
-  });
 });
 
 // Error handling middleware
