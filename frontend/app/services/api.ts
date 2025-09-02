@@ -75,3 +75,29 @@ export const createNote = async (baseUrl: string, payload: string): Promise<void
     throw error;
   }
 };
+
+export const updateNote = async (baseUrl: string, noteId: string, payload: string): Promise<void> => {
+  if (!payload.trim()) {
+    throw new Error('Note content cannot be empty');
+  }
+
+  try {
+    const response = await fetch(`${baseUrl}/api/notes/${noteId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ payload }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to update note');
+    }
+
+    const data = await response.json();
+    console.log('Update note response:', data);
+  } catch (error) {
+    console.error('Update note error:', error);
+    throw error;
+  }
+};

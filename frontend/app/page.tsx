@@ -1,6 +1,6 @@
 'use client';
 import { MouseEvent, useState } from 'react';
-import { checkBackendHealth, getAllNotes, createNote } from './services/api';
+import { checkBackendHealth, getAllNotes, createNote, updateNote } from './services/api';
 import type { Note } from './services/api';
 
 export default function Home() {
@@ -8,6 +8,7 @@ export default function Home() {
   const [newNote, setNewNote] = useState<string>('');
   const [selectedUrl, setSelectedUrl] = useState<string>('http://localhost:3000');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+  const [editedContent, setEditedContent] = useState<string>('');
 
   const urls = {
     local: 'http://localhost:3000',
@@ -52,6 +53,22 @@ export default function Home() {
     } catch (error) {
       console.error('Error posting note:', error);
       alert(`Error posting note: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
+  const handleUpdateNote = async () => {
+    if (!selectedNote || !editedContent.trim()) {
+      return;
+    }
+
+    try {
+      await updateNote(selectedUrl, selectedNote._id, editedContent);
+      handleGetNotes(); // Refresh the notes list
+      // Update the selected note with new content
+      setSelectedNote({ ...selectedNote, payload: editedContent });
+    } catch (error) {
+      console.error('Error updating note:', error);
+      alert(`Error updating note: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
@@ -112,10 +129,10 @@ export default function Home() {
         <div className="flex gap-8">
           {/* Notes List - Left Aligned */}
           <div className="ml-4 sm:ml-8 md:ml-16 lg:ml-24">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 p-2">
               <h2 className="text-xl font-semibold">Notes List</h2>
               {notes.length > 0 ? (
-                <div className="flex flex-col gap-2 max-h-[calc(100vh-180px)] overflow-y-auto pr-4">
+                <div className="flex flex-col gap-2 h-[calc(100vh-180px)] overflow-y-auto pr-4">
                   {[...notes]
                     .sort((a, b) => {
                       const dateA = new Date(a.updatedAt || 0).getTime();
@@ -125,8 +142,11 @@ export default function Home() {
                     .map((note) => (
                       <div 
                         key={note._id}
-                        onClick={() => setSelectedNote(note)}
-                        className={`w-[256px] p-4 rounded-lg border border-solid cursor-pointer 
+                        onClick={() => {
+                          setSelectedNote(note);
+                          setEditedContent(note.payload);
+                        }}
+                        className={`w-[256px] p-4 rounded-lg border border-solid select-none min-h-[60px] flex items-center
                           ${note._id === selectedNote?._id 
                             ? 'border-blue-500 bg-blue-50 dark:bg-blue-900' 
                             : 'border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a]'
@@ -151,9 +171,10 @@ export default function Home() {
             <div className="bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg p-6 min-h-[500px]">
               {selectedNote ? (
                 <textarea
-                  className="w-full h-full min-h-[400px] bg-transparent resize-none focus:outline-none"
-                  value={selectedNote.payload}
-                  readOnly
+                  className="w-full h-full min-h-[400px] bg-transparent resize-none focus:outline-none p-2"
+                  value={editedContent}
+                  onChange={(e) => setEditedContent(e.target.value)}
+                  onBlur={handleUpdateNote}
                 />
               ) : (
                 <div className="text-sm text-gray-500 dark:text-gray-400">
