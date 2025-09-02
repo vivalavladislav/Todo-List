@@ -6,6 +6,7 @@ import type { Note } from './services/api';
 export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState<string>('');
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState<string>('https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [editedContent, setEditedContent] = useState<string>('');
@@ -108,6 +109,13 @@ export default function Home() {
       <div className="sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 flex-1">
+            <button
+              onClick={() => setIsDrawerOpen(prev => !prev)}
+              className="md:hidden rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm h-10 w-10"
+              aria-label="Toggle notes list"
+            >
+              ☰
+            </button>
             <span className="font-semibold text-lg">Todo List</span>
             <select
               value={selectedUrl}
@@ -155,11 +163,15 @@ export default function Home() {
           </div>
         </div> */}
         
-        {/* Main Container with Notes List and Editor */}
-        <div className="flex gap-8">
-          {/* Notes List - Left Aligned */}
-          <div className="ml-4 sm:ml-8 md:ml-16 lg:ml-24">
-            <div className="flex flex-col gap-2 p-2">
+        {/* Main Container with Notes List Drawer and Editor */}
+        <div className="relative flex">
+          {/* Notes List Drawer */}
+          <div 
+            className={`fixed md:static top-[73px] bottom-0 left-0 w-80 bg-white dark:bg-black border-r border-black/[.08] dark:border-white/[.145] transform transition-transform duration-300 ease-in-out ${
+              isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
+            } z-20 md:translate-x-0 md:border-r md:h-[calc(100vh-89px)]`}
+          >
+            <div className="flex flex-col gap-2 p-2 h-full">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-semibold">Notes List</h2>
                 <button
@@ -219,9 +231,17 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Note Editor - Right Side */}
-          <div className="flex-1">
-            <div className="h-[calc(100vh-100px)] mr-4 bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg flex flex-col">
+          {/* Backdrop for mobile */}
+          {isDrawerOpen && (
+            <div 
+              className="fixed inset-0 bg-black/20 dark:bg-white/10 z-10 md:hidden"
+              onClick={() => setIsDrawerOpen(false)}
+            />
+          )}
+
+          {/* Note Editor */}
+          <div className="flex-1 md:ml-4">
+            <div className="h-[calc(100vh-89px)] bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg flex flex-col">
               {selectedNote ? (
                 <>
                   {/* Editor Top Bar */}
