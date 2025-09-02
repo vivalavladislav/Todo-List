@@ -126,6 +126,32 @@ class Database {
         }
     }
 
+    async deleteNote(noteId) {
+        try {
+            if (!this.collection) {
+                throw new Error('Database collection not initialized');
+            }
+
+            const { ObjectId } = require('mongodb');
+            const result = await this.collection.findOneAndDelete(
+                { _id: new ObjectId(noteId) }
+            );
+
+            if (!result.value) {
+                throw new Error('Note not found');
+            }
+
+            return { 
+                success: true, 
+                message: 'Note deleted successfully',
+                note: result.value 
+            };
+        } catch (error) {
+            console.error('Error deleting note:', error);
+            throw error;
+        }
+    }
+
     async healthCheck() {
         try {
             if (!this.client) {

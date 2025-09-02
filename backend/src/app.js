@@ -80,6 +80,14 @@ app.get('/api', (req, res) => {
         body: {
           payload: 'string (required) - The new content of the note'
         }
+      },
+      deleteNote: {
+        path: '/api/notes/:id',
+        method: 'DELETE',
+        description: 'Delete an existing note',
+        params: {
+          id: 'string (required) - The ID of the note to delete'
+        }
       }
     }
   });
@@ -104,6 +112,21 @@ app.post('/api/notes', async (req, res) => {
     }
 });
 
+
+// Route to delete a note
+app.delete('/api/notes/:id', async (req, res) => {
+    try {
+        const result = await db.deleteNote(req.params.id);
+        res.json(result);
+    } catch (error) {
+        console.error('Error deleting note:', error);
+        if (error.message === 'Note not found') {
+            res.status(404).json({ error: 'Note not found' });
+        } else {
+            res.status(500).json({ error: error.message });
+        }
+    }
+});
 
 // Route to update a note
 app.put('/api/notes/:id', async (req, res) => {
