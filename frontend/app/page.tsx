@@ -63,9 +63,12 @@ export default function Home() {
 
     try {
       await updateNote(selectedUrl, selectedNote._id, editedContent);
-      handleGetNotes(); // Refresh the notes list
-      // Update the selected note with new content
-      setSelectedNote({ ...selectedNote, payload: editedContent });
+      // Update both the selected note and the note in the list
+      const updatedNote = { ...selectedNote, payload: editedContent };
+      setSelectedNote(updatedNote);
+      setNotes(notes.map(note => 
+        note._id === selectedNote._id ? updatedNote : note
+      ));
     } catch (error) {
       console.error('Error updating note:', error);
       alert(`Error updating note: ${error instanceof Error ? error.message : String(error)}`);
