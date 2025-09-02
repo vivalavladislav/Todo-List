@@ -221,24 +221,50 @@ export default function Home() {
 
           {/* Note Editor - Right Side */}
           <div className="flex-1">
-            <div className="h-[calc(100vh-100px)] mr-4 bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg">
+            <div className="h-[calc(100vh-100px)] mr-4 bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg flex flex-col">
               {selectedNote ? (
-                <div className="relative h-full">
+                <>
+                  {/* Editor Top Bar */}
+                  <div className="flex items-center justify-between p-4 border-b border-black/[.08] dark:border-white/[.145]">
+                    <div className="text-sm text-gray-500 dark:text-gray-400">
+                      Last updated: {selectedNote.updatedAt ? new Date(selectedNote.updatedAt).toLocaleString() : 'Not updated'}
+                    </div>
+                    <button
+                      onClick={async () => {
+                        if (window.confirm('Are you sure you want to delete this note?')) {
+                          try {
+                            await deleteNote(selectedUrl, selectedNote._id);
+                            setNotes(prevNotes => prevNotes.filter(note => note._id !== selectedNote._id));
+                            setSelectedNote(null);
+                            setEditedContent('');
+                          } catch (error) {
+                            console.error('Error deleting note:', error);
+                            alert(`Error deleting note: ${error instanceof Error ? error.message : String(error)}`);
+                          }
+                        }
+                      }}
+                      className="rounded-full border border-solid border-red-500 text-red-500 transition-colors flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-900/20 font-medium text-sm h-8 px-3"
+                    >
+                      Delete Note
+                    </button>
+                  </div>
+                  <div className="relative flex-1">
                     <textarea
                       className="w-full h-full bg-transparent resize-none focus:outline-none p-8"
-                    value={editedContent}
-                    onChange={(e) => {
-                      setEditedContent(e.target.value);
-                      setIsTyping(true);
-                    }}
-                    onBlur={handleUpdateNote}
-                  />
-                  {updateStatus && (
-                    <div className="absolute bottom-4 right-4 text-sm text-gray-500 dark:text-gray-400">
-                      {updateStatus}
-                    </div>
-                  )}
-                </div>
+                      value={editedContent}
+                      onChange={(e) => {
+                        setEditedContent(e.target.value);
+                        setIsTyping(true);
+                      }}
+                      onBlur={handleUpdateNote}
+                    />
+                    {updateStatus && (
+                      <div className="absolute bottom-4 right-4 text-sm text-gray-500 dark:text-gray-400">
+                        {updateStatus}
+                      </div>
+                    )}
+                  </div>
+                </>
               ) : (
                 <div className="h-full flex items-center justify-center">
                   <div className="text-sm text-gray-500 dark:text-gray-400">
