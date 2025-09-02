@@ -1,24 +1,77 @@
-interface ApiResponse {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface GetHealthResponse {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any;
   message?: string;
   url?: string;
 }
 
-export const makeHttpRequest = async (baseUrl: string): Promise<ApiResponse> => {
-  const url = `${baseUrl}/`;
+export interface Note {
+  _id: string;
+  payload: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface NotesResponse {
+  success: boolean;
+  notes: Note[];
+}
+
+export const checkBackendHealth = async (baseUrl: string): Promise<GetHealthResponse> => {
+  const url = `${baseUrl}/api`;
   try {
     const response = await fetch(url, {
       method: 'GET',
     });
-    const data: ApiResponse = await response.json();
-    console.log('Response:', data);
+    const data: GetHealthResponse = await response.json();
+    console.log('Health check response:', data);
     return {
       ...data,
       url: url
     };
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Health check error:', error);
+    throw error;
+  }
+};
+
+export const getAllNotes = async (baseUrl: string): Promise<Note[]> => {
+  try {
+    const response = await fetch(`${baseUrl}/api/notes`);
+    const data: NotesResponse = await response.json();
+    console.log('Get notes response:', data);
+    if (data.success) {
+      return data.notes;
+    }
+    throw new Error('Failed to get notes');
+  } catch (error) {
+    console.error('Get notes error:', error);
+    throw error;
+  }
+};
+
+export const createNote = async (baseUrl: string, payload: string): Promise<void> => {
+  if (!payload.trim()) {
+    throw new Error('Note content cannot be empty');
+  }
+
+  try {
+    const response = await fetch(`${baseUrl}/api/notes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ payload }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to create note');
+    }
+
+    const data = await response.json();
+    console.log('Create note response:', data);
+  } catch (error) {
+    console.error('Create note error:', error);
     throw error;
   }
 };

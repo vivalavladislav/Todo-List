@@ -1,22 +1,11 @@
 'use client';
 import { MouseEvent, useState } from 'react';
-import { makeHttpRequest } from './services/api';
+import { checkBackendHealth, getAllNotes, createNote } from './services/api';
+import type { Note } from './services/api';
 
 interface ResponseData {
   timestamp: string;
   data: string;
-}
-
-interface Note {
-  _id: string;
-  payload: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-interface NotesResponse {
-  success: boolean;
-  notes: Note[];
 }
 
 export default function Home() {
@@ -34,10 +23,10 @@ export default function Home() {
     setSelectedUrl(e.target.value);
   };
 
-  const handleClick = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
+  const handleHealthClick = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
     const timestamp = new Date().toLocaleString();
     try {
-      const data = await makeHttpRequest(selectedUrl);
+      const data = await checkBackendHealth(selectedUrl);
       setResponse({
         timestamp,
         data: JSON.stringify(data, null, 2)
@@ -53,20 +42,17 @@ export default function Home() {
 
   const handleGetNotes = async () => {
     try {
-      const response = await fetch(`${selectedUrl}/api/notes`);
-      const data: NotesResponse = await response.json();
-      if (data.success) {
-        setNotes(data.notes);
-        setResponse({
-          timestamp: new Date().toLocaleString(),
-          data: JSON.stringify(data.notes, null, 2)
-        });
-      }
+      const notesData = await getAllNotes(selectedUrl);
+      setNotes(notesData);
+      setResponse({
+        timestamp: new Date().toLocaleString(),
+        data: JSON.stringify(notesData, null, 2)
+      });
     } catch (error) {
       console.error('Error fetching notes:', error);
       setResponse({
         timestamp: new Date().toLocaleString(),
-        data: 'Error occurred while fetching notes'
+        data: `Error occurred while fetching notes: ${error instanceof Error ? error.message : String(error)}`
       });
     }
   };
@@ -81,15 +67,7 @@ export default function Home() {
     }
 
     try {
-      const response = await fetch(`${selectedUrl}/api/notes`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ payload: newNote }),
-      });
-
-      const data = await response.json();
+      await createNote(selectedUrl, newNote);
       setNewNote(''); // Clear the input field
       handleGetNotes(); // Refresh the notes list
       setResponse({
@@ -119,7 +97,7 @@ export default function Home() {
         <div className="flex flex-col gap-4">
           <div className="flex gap-4">
             <button
-              onClick={handleClick}
+              onClick={handleHealthClick}
               className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
             >
               Check API health
