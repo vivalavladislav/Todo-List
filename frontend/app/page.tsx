@@ -181,6 +181,8 @@ export default function Home() {
                       setNotes(prevNotes => [createdNote, ...prevNotes]);
                       setSelectedNote(createdNote);
                       setEditedContent(createdNote.payload);
+                      // Close drawer on mobile when creating a note
+                      setIsDrawerOpen(false);
                     } catch (error) {
                       console.error('Error creating note:', error);
                       alert(`Error creating note: ${error instanceof Error ? error.message : String(error)}`);
@@ -205,6 +207,8 @@ export default function Home() {
                         onClick={() => {
                           setSelectedNote(note);
                           setEditedContent(note.payload);
+                          // Close drawer on mobile when selecting a note
+                          setIsDrawerOpen(false);
                         }}
                         className={`w-[256px] p-4 rounded-lg border border-solid select-none
                           ${note._id === selectedNote?._id 
