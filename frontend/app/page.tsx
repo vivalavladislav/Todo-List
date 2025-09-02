@@ -1,5 +1,5 @@
 'use client';
-import { MouseEvent, useState } from 'react';
+import { MouseEvent, useState, useEffect, useCallback } from 'react';
 import { checkBackendHealth, getAllNotes, createNote, updateNote } from './services/api';
 import type { Note } from './services/api';
 
@@ -9,6 +9,8 @@ export default function Home() {
   const [selectedUrl, setSelectedUrl] = useState<string>('http://localhost:3000');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [editedContent, setEditedContent] = useState<string>('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<string>('');
 
   const urls = {
     local: 'http://localhost:3000',
@@ -56,12 +58,13 @@ export default function Home() {
     }
   };
 
-  const handleUpdateNote = async () => {
+  const handleUpdateNote = useCallback(async () => {
     if (!selectedNote || !editedContent.trim()) {
       return;
     }
 
     try {
+      setUpdateStatus('Saving...');
       const updatedNote = await updateNote(selectedUrl, selectedNote._id, editedContent);
       setSelectedNote(updatedNote);
       setNotes(prevNotes => 
@@ -73,11 +76,26 @@ export default function Home() {
             return dateB - dateA;
           })
       );
+      setUpdateStatus('Saved');
+      setTimeout(() => setUpdateStatus(''), 2000); // Clear status after 2 seconds
     } catch (error) {
       console.error('Error updating note:', error);
-      alert(`Error updating note: ${error instanceof Error ? error.message : String(error)}`);
+      setUpdateStatus('Error saving');
+      setTimeout(() => setUpdateStatus(''), 2000);
     }
-  };
+  }, [selectedNote, editedContent, selectedUrl]);
+
+  // Auto-save effect
+  useEffect(() => {
+    if (!isTyping) return;
+
+    const timer = setTimeout(() => {
+      setIsTyping(false);
+      handleUpdateNote();
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [isTyping, handleUpdateNote]);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -177,12 +195,22 @@ export default function Home() {
           <div className="flex-1">
             <div className="h-[calc(100vh-100px)] mr-4 bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg">
               {selectedNote ? (
-                <textarea
-                  className="w-full h-full bg-transparent resize-none focus:outline-none p-8"
-                  value={editedContent}
-                  onChange={(e) => setEditedContent(e.target.value)}
-                  onBlur={handleUpdateNote}
-                />
+                <div className="relative h-full">
+                  <textarea
+                    className="w-full h-full bg-transparent resize-none focus:outline-none p-8"
+                    value={editedContent}
+                    onChange={(e) => {
+                      setEditedContent(e.target.value);
+                      setIsTyping(true);
+                    }}
+                    onBlur={handleUpdateNote}
+                  />
+                  {updateStatus && (
+                    <div className="absolute bottom-4 right-4 text-sm text-gray-500 dark:text-gray-400">
+                      {updateStatus}
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="h-full flex items-center justify-center">
                   <div className="text-sm text-gray-500 dark:text-gray-400">
