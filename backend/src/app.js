@@ -42,18 +42,18 @@ app.use((req, res, next) => {
 });
 
 // Root path route
-app.get('/', (req, res) => {
+app.get('/api', (req, res) => {
   res.json({
     message: 'Welcome to the Todo API',
     version: '1.0.0',
     endpoints: {
-      root: {
-        path: '/',
+      documentation: {
+        path: '/api',
         method: 'GET',
         description: 'API documentation and available endpoints'
       },
       health: {
-        path: '/health',
+        path: '/api/health',
         method: 'GET',
         description: 'Health check endpoint to verify API status'
       },
@@ -95,7 +95,7 @@ app.post('/api/notes', async (req, res) => {
 
 
 // Basic health check route
-app.get('/health', (req, res) => {
+app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running.' });
 });
 
