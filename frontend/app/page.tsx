@@ -114,7 +114,7 @@ export default function Home() {
             <div className="flex flex-col gap-2">
               <h2 className="text-xl font-semibold">Notes List</h2>
               {notes.length > 0 ? (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 max-h-[calc(100vh-180px)] overflow-y-auto pr-4">
                   {[...notes]
                     .sort((a, b) => {
                       const dateA = new Date(a.updatedAt || 0).getTime();
