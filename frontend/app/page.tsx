@@ -7,7 +7,15 @@ export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState<string>('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isLocalhost, setIsLocalhost] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState<string>('https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net');
+
+  // Check if we're on localhost
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsLocalhost(window.location.hostname === 'localhost');
+    }
+  }, []);
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [editedContent, setEditedContent] = useState<string>('');
   const [isTyping, setIsTyping] = useState(false);
@@ -106,7 +114,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Top Bar */}
-      <div className="sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4">
+      <div className={`sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4 ${isLocalhost ? '' : 'hidden'}`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 flex-1">
             <button
@@ -140,6 +148,19 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/* Mobile Menu Button - Always visible on mobile when not on localhost */}
+      {!isLocalhost && (
+        <div className="md:hidden sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4">
+          <button
+            onClick={() => setIsDrawerOpen(prev => !prev)}
+            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm h-10 w-10"
+            aria-label="Toggle notes list"
+          >
+            ☰
+          </button>
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="flex-1 p-4">
