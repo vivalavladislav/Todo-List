@@ -6,7 +6,7 @@ import type { Note } from './services/api';
 export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState<string>('');
-  const [selectedUrl, setSelectedUrl] = useState<string>('http://localhost:3000');
+  const [selectedUrl, setSelectedUrl] = useState<string>('https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [editedContent, setEditedContent] = useState<string>('');
   const [isTyping, setIsTyping] = useState(false);
