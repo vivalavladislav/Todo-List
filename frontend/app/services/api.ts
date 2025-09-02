@@ -50,7 +50,7 @@ export const getAllNotes = async (baseUrl: string): Promise<Note[]> => {
   }
 };
 
-export const createNote = async (baseUrl: string, payload: string): Promise<void> => {
+export const createNote = async (baseUrl: string, payload: string): Promise<Note> => {
   if (!payload.trim()) {
     throw new Error('Note content cannot be empty');
   }
@@ -70,6 +70,7 @@ export const createNote = async (baseUrl: string, payload: string): Promise<void
 
     const data = await response.json();
     console.log('Create note response:', data);
+    return data.note;
   } catch (error) {
     console.error('Create note error:', error);
     throw error;

@@ -160,7 +160,25 @@ export default function Home() {
           {/* Notes List - Left Aligned */}
           <div className="ml-4 sm:ml-8 md:ml-16 lg:ml-24">
             <div className="flex flex-col gap-2 p-2">
-              <h2 className="text-xl font-semibold">Notes List</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold">Notes List</h2>
+                <button
+                  onClick={async () => {
+                    try {
+                      const createdNote = await createNote(selectedUrl, 'New note');
+                      setNotes(prevNotes => [createdNote, ...prevNotes]);
+                      setSelectedNote(createdNote);
+                      setEditedContent(createdNote.payload);
+                    } catch (error) {
+                      console.error('Error creating note:', error);
+                      alert(`Error creating note: ${error instanceof Error ? error.message : String(error)}`);
+                    }
+                  }}
+                  className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm h-8 px-3"
+                >
+                  New Note
+                </button>
+              </div>
               {notes.length > 0 ? (
                 <div className="flex flex-col gap-2 h-[calc(100vh-180px)] overflow-y-auto pr-4">
                   {[...notes]
