@@ -107,34 +107,46 @@ export default function Home() {
           </div>
         </div> */}
         
-        {/* Notes List - Left Aligned */}
-        <div className="max-w-3xl ml-4 sm:ml-8 md:ml-16 lg:ml-24">
-          <div className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold">Notes List</h2>
-            {notes.length > 0 ? (
-              <div className="flex flex-col gap-2">
-                {[...notes]
-                  .sort((a, b) => {
-                    const dateA = new Date(a.updatedAt || 0).getTime();
-                    const dateB = new Date(b.updatedAt || 0).getTime();
-                    return dateB - dateA;
-                  })
-                  .map((note) => (
-                    <div 
-                      key={note._id}
-                      className="w-[256px] p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
-                    >
-                      <div className="truncate" title={note.payload}>
-                        {note.payload}
+        {/* Main Container with Notes List and Editor */}
+        <div className="flex gap-8">
+          {/* Notes List - Left Aligned */}
+          <div className="ml-4 sm:ml-8 md:ml-16 lg:ml-24">
+            <div className="flex flex-col gap-2">
+              <h2 className="text-xl font-semibold">Notes List</h2>
+              {notes.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  {[...notes]
+                    .sort((a, b) => {
+                      const dateA = new Date(a.updatedAt || 0).getTime();
+                      const dateB = new Date(b.updatedAt || 0).getTime();
+                      return dateB - dateA;
+                    })
+                    .map((note) => (
+                      <div 
+                        key={note._id}
+                        className="w-[256px] p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black cursor-pointer hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a]"
+                      >
+                        <div className="truncate" title={note.payload}>
+                          {note.payload}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 dark:text-gray-400 py-4">
+                  No notes available. Click &quot;Get all notes&quot; to fetch notes.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Note Editor - Right Side */}
+          <div className="flex-1 p-6">
+            <div className="bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg p-6 min-h-[500px]">
+              <div className="text-sm text-gray-500 dark:text-gray-400">
+                Select a note from the list to edit
               </div>
-            ) : (
-              <p className="text-gray-500 dark:text-gray-400 py-4">
-                No notes available. Click &quot;Get all notes&quot; to fetch notes.
-              </p>
-            )}
+            </div>
           </div>
         </div>
       </div>
