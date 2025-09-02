@@ -171,14 +171,19 @@ export default function Home() {
                           setSelectedNote(note);
                           setEditedContent(note.payload);
                         }}
-                        className={`w-[256px] p-4 rounded-lg border border-solid select-none min-h-[60px] flex items-center
+                        className={`w-[256px] p-4 rounded-lg border border-solid select-none
                           ${note._id === selectedNote?._id 
                             ? 'border-blue-500 bg-blue-50 dark:bg-blue-900' 
                             : 'border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a]'
                           }`}
                       >
-                        <div className="truncate" title={note.payload}>
-                          {note.payload}
+                        <div className="flex flex-col gap-1">
+                          <div className="truncate" title={note.payload}>
+                            {note.payload}
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            {note.updatedAt ? new Date(note.updatedAt).toLocaleString() : 'Not updated'}
+                          </div>
                         </div>
                       </div>
                     ))}
