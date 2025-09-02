@@ -76,7 +76,7 @@ export const createNote = async (baseUrl: string, payload: string): Promise<void
   }
 };
 
-export const updateNote = async (baseUrl: string, noteId: string, payload: string): Promise<void> => {
+export const updateNote = async (baseUrl: string, noteId: string, payload: string): Promise<Note> => {
   if (!payload.trim()) {
     throw new Error('Note content cannot be empty');
   }
@@ -96,6 +96,7 @@ export const updateNote = async (baseUrl: string, noteId: string, payload: strin
 
     const data = await response.json();
     console.log('Update note response:', data);
+    return data.note; // Return the updated note from the response
   } catch (error) {
     console.error('Update note error:', error);
     throw error;

@@ -62,13 +62,17 @@ export default function Home() {
     }
 
     try {
-      await updateNote(selectedUrl, selectedNote._id, editedContent);
-      // Update both the selected note and the note in the list
-      const updatedNote = { ...selectedNote, payload: editedContent };
+      const updatedNote = await updateNote(selectedUrl, selectedNote._id, editedContent);
       setSelectedNote(updatedNote);
-      setNotes(notes.map(note => 
-        note._id === selectedNote._id ? updatedNote : note
-      ));
+      setNotes(prevNotes => 
+        prevNotes
+          .map(note => note._id === selectedNote._id ? updatedNote : note)
+          .sort((a, b) => {
+            const dateA = new Date(a.updatedAt || 0).getTime();
+            const dateB = new Date(b.updatedAt || 0).getTime();
+            return dateB - dateA;
+          })
+      );
     } catch (error) {
       console.error('Error updating note:', error);
       alert(`Error updating note: ${error instanceof Error ? error.message : String(error)}`);
