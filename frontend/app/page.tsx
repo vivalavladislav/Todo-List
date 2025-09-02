@@ -87,8 +87,8 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="flex-1 p-4">
-        <div className="max-w-2xl mx-auto flex flex-col gap-4">
-          
+        {/* Input Area - Centered */}
+        <div className="max-w-2xl mx-auto mb-8">
           <div className="flex gap-2">
             <input
               type="text"
@@ -105,8 +105,10 @@ export default function Home() {
               Post Note
             </button>
           </div>
-          
-          {/* Notes List */}
+        </div>
+        
+        {/* Notes List - Left Aligned */}
+        <div className="max-w-3xl ml-4 sm:ml-8 md:ml-16 lg:ml-24">
           <div className="flex flex-col gap-2">
             <h2 className="text-xl font-semibold">Notes List</h2>
             {notes.length > 0 ? (
@@ -120,14 +122,16 @@ export default function Home() {
                   .map((note) => (
                     <div 
                       key={note._id}
-                      className="p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
+                      className="w-[256px] p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
                     >
-                      {note.payload}
+                      <div className="truncate" title={note.payload}>
+                        {note.payload}
+                      </div>
                     </div>
                   ))}
               </div>
             ) : (
-              <p className="text-gray-500 dark:text-gray-400 text-center py-4">
+              <p className="text-gray-500 dark:text-gray-400 py-4">
                 No notes available. Click &quot;Get all notes&quot; to fetch notes.
               </p>
             )}
