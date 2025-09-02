@@ -170,18 +170,20 @@ export default function Home() {
           </div>
 
           {/* Note Editor - Right Side */}
-          <div className="flex-1 p-6">
-            <div className="bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg p-6 min-h-[500px]">
+          <div className="flex-1">
+            <div className="h-[calc(100vh-100px)] mr-4 bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg">
               {selectedNote ? (
                 <textarea
-                  className="w-full h-full min-h-[400px] bg-transparent resize-none focus:outline-none p-2"
+                  className="w-full h-full bg-transparent resize-none focus:outline-none p-8"
                   value={editedContent}
                   onChange={(e) => setEditedContent(e.target.value)}
                   onBlur={handleUpdateNote}
                 />
               ) : (
-                <div className="text-sm text-gray-500 dark:text-gray-400">
-                  Select a note from the list to edit
+                <div className="h-full flex items-center justify-center">
+                  <div className="text-sm text-gray-500 dark:text-gray-400">
+                    Select a note from the list to edit
+                  </div>
                 </div>
               )}
             </div>
