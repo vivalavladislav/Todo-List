@@ -3,13 +3,7 @@ import { MouseEvent, useState } from 'react';
 import { checkBackendHealth, getAllNotes, createNote } from './services/api';
 import type { Note } from './services/api';
 
-interface ResponseData {
-  timestamp: string;
-  data: string;
-}
-
 export default function Home() {
-  const [response, setResponse] = useState<ResponseData>({ timestamp: '', data: '' });
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState<string>('');
   const [selectedUrl, setSelectedUrl] = useState<string>('http://localhost:3000');
@@ -24,19 +18,13 @@ export default function Home() {
   };
 
   const handleHealthClick = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
-    const timestamp = new Date().toLocaleString();
     try {
       const data = await checkBackendHealth(selectedUrl);
-      setResponse({
-        timestamp,
-        data: JSON.stringify(data, null, 2)
-      });
+      console.log('Health check response:', data);
+      alert('API is healthy!');
     } catch (error: unknown) {
       console.error('API Error:', error);
-      setResponse({
-        timestamp,
-        data: `Error occurred while fetching data: ${error instanceof Error ? error.message : String(error)}`
-      });
+      alert(`Error checking API health: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
@@ -44,25 +32,15 @@ export default function Home() {
     try {
       const notesData = await getAllNotes(selectedUrl);
       setNotes(notesData);
-      setResponse({
-        timestamp: new Date().toLocaleString(),
-        data: JSON.stringify(notesData, null, 2)
-      });
     } catch (error) {
       console.error('Error fetching notes:', error);
-      setResponse({
-        timestamp: new Date().toLocaleString(),
-        data: `Error occurred while fetching notes: ${error instanceof Error ? error.message : String(error)}`
-      });
+      alert(`Error fetching notes: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
   const handlePostNote = async () => {
     if (!newNote.trim()) {
-      setResponse({
-        timestamp: new Date().toLocaleString(),
-        data: 'Please enter a note before posting'
-      });
+      alert('Please enter a note before posting');
       return;
     }
 
@@ -70,45 +48,46 @@ export default function Home() {
       await createNote(selectedUrl, newNote);
       setNewNote(''); // Clear the input field
       handleGetNotes(); // Refresh the notes list
-      setResponse({
-        timestamp: new Date().toLocaleString(),
-        data: 'Note posted successfully!'
-      });
     } catch (error) {
       console.error('Error posting note:', error);
-      setResponse({
-        timestamp: new Date().toLocaleString(),
-        data: `Error posting note: ${error instanceof Error ? error.message : String(error)}`
-      });
+      alert(`Error posting note: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-      <div className="flex flex-col items-center gap-4">
-        <select
-          value={selectedUrl}
-          onChange={handleUrlChange}
-          className="w-96 p-2 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm"
-        >
-          <option value={urls.local}>{urls.local}</option>
-          <option value={urls.azure}>{urls.azure}</option>
-        </select>
-        <div className="flex flex-col gap-4">
-          <div className="flex gap-4">
+    <div className="flex flex-col min-h-screen">
+      {/* Top Bar */}
+      <div className="sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 flex-1">
+            <span className="font-semibold text-lg">Todo List</span>
+            <select
+              value={selectedUrl}
+              onChange={handleUrlChange}
+              className="max-w-[400px] p-2 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm"
+            >
+              <option value={urls.local}>{urls.local}</option>
+              <option value={urls.azure}>{urls.azure}</option>
+            </select>
             <button
               onClick={handleHealthClick}
-              className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+              className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm h-10 px-4"
             >
               Check API health
             </button>
             <button
               onClick={handleGetNotes}
-              className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+              className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm h-10 px-4"
             >
               Get all notes
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 p-4">
+        <div className="max-w-2xl mx-auto flex flex-col gap-4">
           
           <div className="flex gap-2">
             <input
@@ -126,42 +105,33 @@ export default function Home() {
               Post Note
             </button>
           </div>
-        </div>
-      </div>
-      <div className="flex flex-col gap-4 w-96">
-        {/* API Response */}
-        <textarea
-          value={response.timestamp ? `Timestamp: ${response.timestamp}\n\nResponse:\n${response.data}` : ''}
-          readOnly
-          placeholder="Response will appear here..."
-          className="w-full h-24 p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm resize-none"
-        />
-        
-        {/* Notes List */}
-        <div className="w-full flex flex-col gap-2">
-          <h2 className="text-xl font-semibold">Notes List</h2>
-          {notes.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              {[...notes]
-                .sort((a, b) => {
-                  const dateA = new Date(a.updatedAt || 0).getTime();
-                  const dateB = new Date(b.updatedAt || 0).getTime();
-                  return dateB - dateA;
-                })
-                .map((note) => (
-                  <div 
-                    key={note._id}
-                    className="p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
-                  >
-                    {note.payload}
-                  </div>
-                ))}
-            </div>
-          ) : (
-            <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-              No notes available. Click &quot;Get all notes&quot; to fetch notes.
-            </p>
-          )}
+          
+          {/* Notes List */}
+          <div className="flex flex-col gap-2">
+            <h2 className="text-xl font-semibold">Notes List</h2>
+            {notes.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                {[...notes]
+                  .sort((a, b) => {
+                    const dateA = new Date(a.updatedAt || 0).getTime();
+                    const dateB = new Date(b.updatedAt || 0).getTime();
+                    return dateB - dateA;
+                  })
+                  .map((note) => (
+                    <div 
+                      key={note._id}
+                      className="p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black"
+                    >
+                      {note.payload}
+                    </div>
+                  ))}
+              </div>
+            ) : (
+              <p className="text-gray-500 dark:text-gray-400 text-center py-4">
+                No notes available. Click &quot;Get all notes&quot; to fetch notes.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>
