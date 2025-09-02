@@ -7,6 +7,7 @@ export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState<string>('');
   const [selectedUrl, setSelectedUrl] = useState<string>('http://localhost:3000');
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
 
   const urls = {
     local: 'http://localhost:3000',
@@ -124,7 +125,12 @@ export default function Home() {
                     .map((note) => (
                       <div 
                         key={note._id}
-                        className="w-[256px] p-4 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black cursor-pointer hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a]"
+                        onClick={() => setSelectedNote(note)}
+                        className={`w-[256px] p-4 rounded-lg border border-solid cursor-pointer 
+                          ${note._id === selectedNote?._id 
+                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900' 
+                            : 'border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a]'
+                          }`}
                       >
                         <div className="truncate" title={note.payload}>
                           {note.payload}
@@ -143,9 +149,17 @@ export default function Home() {
           {/* Note Editor - Right Side */}
           <div className="flex-1 p-6">
             <div className="bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg p-6 min-h-[500px]">
-              <div className="text-sm text-gray-500 dark:text-gray-400">
-                Select a note from the list to edit
-              </div>
+              {selectedNote ? (
+                <textarea
+                  className="w-full h-full min-h-[400px] bg-transparent resize-none focus:outline-none"
+                  value={selectedNote.payload}
+                  readOnly
+                />
+              ) : (
+                <div className="text-sm text-gray-500 dark:text-gray-400">
+                  Select a note from the list to edit
+                </div>
+              )}
             </div>
           </div>
         </div>
