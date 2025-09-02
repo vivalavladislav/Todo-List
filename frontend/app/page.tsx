@@ -21,6 +21,11 @@ export default function Home() {
     setSelectedUrl(e.target.value);
   };
 
+  // Fetch notes on page load
+  useEffect(() => {
+    handleGetNotes();
+  }, [selectedUrl]);
+
   const handleHealthClick = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
     try {
       const data = await checkBackendHealth(selectedUrl);
