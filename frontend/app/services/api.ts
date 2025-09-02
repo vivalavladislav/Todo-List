@@ -77,6 +77,24 @@ export const createNote = async (baseUrl: string, payload: string): Promise<Note
   }
 };
 
+export const deleteNote = async (baseUrl: string, noteId: string): Promise<void> => {
+  try {
+    const response = await fetch(`${baseUrl}/api/notes/${noteId}`, {
+      method: 'DELETE',
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to delete note');
+    }
+
+    const data = await response.json();
+    console.log('Delete note response:', data);
+  } catch (error) {
+    console.error('Delete note error:', error);
+    throw error;
+  }
+};
+
 export const updateNote = async (baseUrl: string, noteId: string, payload: string): Promise<Note> => {
   if (!payload.trim()) {
     throw new Error('Note content cannot be empty');

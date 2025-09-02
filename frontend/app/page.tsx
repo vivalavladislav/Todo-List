@@ -1,6 +1,6 @@
 'use client';
 import { MouseEvent, useState, useEffect, useCallback } from 'react';
-import { checkBackendHealth, getAllNotes, createNote, updateNote } from './services/api';
+import { checkBackendHealth, getAllNotes, createNote, updateNote, deleteNote } from './services/api';
 import type { Note } from './services/api';
 
 export default function Home() {
@@ -224,8 +224,8 @@ export default function Home() {
             <div className="h-[calc(100vh-100px)] mr-4 bg-white dark:bg-black border border-solid border-black/[.08] dark:border-white/[.145] rounded-lg">
               {selectedNote ? (
                 <div className="relative h-full">
-                  <textarea
-                    className="w-full h-full bg-transparent resize-none focus:outline-none p-8"
+                    <textarea
+                      className="w-full h-full bg-transparent resize-none focus:outline-none p-8"
                     value={editedContent}
                     onChange={(e) => {
                       setEditedContent(e.target.value);
