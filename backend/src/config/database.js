@@ -92,6 +92,40 @@ class Database {
         }
     }
 
+    async updateNote(noteId, payload) {
+        try {
+            if (!this.collection) {
+                throw new Error('Database collection not initialized');
+            }
+
+            const { ObjectId } = require('mongodb');
+            const now = new Date();
+            
+            const result = await this.collection.findOneAndUpdate(
+                { _id: new ObjectId(noteId) },
+                { 
+                    $set: { 
+                        payload: payload,
+                        updatedAt: now
+                    } 
+                },
+                { returnDocument: 'after' }
+            );
+
+            if (!result.value) {
+                throw new Error('Note not found');
+            }
+
+            return { 
+                success: true, 
+                note: result.value 
+            };
+        } catch (error) {
+            console.error('Error updating note:', error);
+            throw error;
+        }
+    }
+
     async healthCheck() {
         try {
             if (!this.client) {

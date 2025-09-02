@@ -69,6 +69,17 @@ app.get('/api', (req, res) => {
         body: {
           payload: 'string (required) - The content of the note'
         }
+      },
+      updateNote: {
+        path: '/api/notes/:id',
+        method: 'PUT',
+        description: 'Update an existing note',
+        params: {
+          id: 'string (required) - The ID of the note to update'
+        },
+        body: {
+          payload: 'string (required) - The new content of the note'
+        }
       }
     }
   });
@@ -93,6 +104,25 @@ app.post('/api/notes', async (req, res) => {
     }
 });
 
+
+// Route to update a note
+app.put('/api/notes/:id', async (req, res) => {
+    try {
+        if (!req.body.payload) {
+            return res.status(400).json({ error: 'Payload is required' });
+        }
+
+        const result = await db.updateNote(req.params.id, req.body.payload);
+        res.json(result);
+    } catch (error) {
+        console.error('Error updating note:', error);
+        if (error.message === 'Note not found') {
+            res.status(404).json({ error: 'Note not found' });
+        } else {
+            res.status(500).json({ error: error.message });
+        }
+    }
+});
 
 // Basic health check route
 app.get('/api/health', (req, res) => {
