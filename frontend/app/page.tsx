@@ -6,8 +6,15 @@ import type { Note } from './services/api';
 export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState<string>('');
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(true);  // Start with drawer open
   const [isLocalhost, setIsLocalhost] = useState(false);
+  
+  // Close drawer initially on desktop
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      setIsDrawerOpen(false);
+    }
+  }, []);
   const [selectedUrl, setSelectedUrl] = useState<string>('https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net');
 
   // Check if we're on localhost
