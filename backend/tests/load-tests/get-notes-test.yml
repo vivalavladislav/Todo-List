@@ -1,0 +1,60 @@
+config:
+  # target: "http://localhost:3000"
+  target: "https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net"
+  phases:
+    # Phase 1: Warm up - gradually increase load
+    # - duration: 30
+    #   arrivalRate: 1
+    #   rampTo: 5
+    #   name: "Warm up"
+
+    # Phase 2: Sustained load - moderate traffic
+    # - duration: 60
+    #   arrivalRate: 5
+    #   name: "Sustained load"
+
+    # Phase 3: Peak load - stress test
+    - duration: 60
+      arrivalRate: 50
+      rampTo: 100
+      name: "Peak load"
+
+    # Phase 4: Cool down
+    # - duration: 30
+    #   arrivalRate: 1
+    #   name: "Cool down"
+
+scenarios:
+  - name: "Get all notes"
+    flow:
+      # Health check to ensure API is responsive
+      # - get:
+      #     url: "/api/health"
+      #     expect:
+      #       - statusCode: 200
+      #       - contentType: "application/json"
+
+      # Main test: Get all notes
+      - get:
+          url: "/api/notes"
+          expect:
+            - statusCode: 200
+            - contentType: "application/json"
+            - hasProperty: "notes"
+          capture:
+            - json: "$.notes"
+              as: "notesList"
+          match:
+            - type: "array"
+              expected: "notesList"
+              actual: "notes"
+      
+      # Add think time to simulate real user behavior
+      - think: 2
+
+    # Additional metrics and thresholds
+    metrics:
+      - name: "response_time"
+        threshold: "p95 < 500" # 95% of requests should complete within 500ms
+      - name: "error_rate"
+        threshold: "rate < 0.01" # Less than 1% error rate
