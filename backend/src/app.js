@@ -23,17 +23,6 @@ app.use(bodyParser.urlencoded({ extended: true }));
 // Initialize database connection
 db.init().catch(console.error);
 
-// Route to get all notes
-app.get('/api/notes', async (req, res) => {
-    try {
-        const result = await db.getAllNotes();
-        res.json(result);
-    } catch (error) {
-        console.error('Error getting notes:', error);
-        res.status(500).json({ error: error.message });
-    }
-});
-
 // Request logger middleware
 app.use((req, res, next) => {
   const timestamp = new Date().toISOString();
@@ -91,6 +80,18 @@ app.get('/api', (req, res) => {
       }
     }
   });
+});
+
+
+// Route to get all notes
+app.get('/api/notes', async (req, res) => {
+    try {
+        const result = await db.getAllNotes();
+        res.json(result);
+    } catch (error) {
+        console.error('Error getting notes:', error);
+        res.status(500).json({ error: error.message });
+    }
 });
 
 // Route to create a new note
