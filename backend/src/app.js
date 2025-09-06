@@ -30,6 +30,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Response time logger middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+  
+  // Once the response is finished, calculate and log the time
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    console.log(`[${req.method}] ${req.url} - Response time: ${duration}ms`);
+  });
+  
+  next();
+});
+
 // Root path route
 app.get('/api', (req, res) => {
   res.json({
