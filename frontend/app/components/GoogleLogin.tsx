@@ -1,13 +1,19 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import styles from './GoogleLogin.module.css';
 
-interface GoogleLoginProps {
-  backendUrl: string;
-}
+const GoogleLogin = () => {
+  const [backendUrl, setBackendUrl] = useState(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000');
 
-const GoogleLogin = ({ backendUrl }: GoogleLoginProps) => {
+  useEffect(() => {
+    // Update backend URL based on environment
+    if (process.env.NODE_ENV === 'production') {
+      setBackendUrl('https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net');
+    }
+  }, []);
+
   const handleGoogleLogin = () => {
     window.location.href = `${backendUrl}/api/auth/google`;
   };

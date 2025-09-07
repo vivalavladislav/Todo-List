@@ -202,7 +202,7 @@ export default function Home() {
           >
             <div className="flex flex-col gap-2 p-2 h-full">
               <div className="flex items-center justify-between mb-4">
-                <GoogleLogin backendUrl={selectedUrl} />
+                <GoogleLogin />
               </div>
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-semibold">Notes List</h2>
