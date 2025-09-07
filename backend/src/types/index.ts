@@ -1,0 +1,33 @@
+export interface Note {
+    _id?: string;
+    payload: string;
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface AuthProvider {
+    authPlatform: string;
+    platformUserId: string;
+    accessToken?: string;
+    refreshToken?: string;
+    createdAt: Date;
+    tokenUpdatedAt?: Date;
+}
+
+export interface User {
+    _id?: string;
+    email: string;
+    displayName: string;
+    picture?: string;
+    authProviders: AuthProvider[];
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface DatabaseResponse<T> {
+    success: boolean;
+    user?: T;
+    notes?: T[];
+    note?: T;
+    message?: string;
+}

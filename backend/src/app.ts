@@ -1,0 +1,167 @@
+import express, { Express, Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import bodyParser from 'body-parser';
+import path from 'path';
+import passport from 'passport';
+import session from 'express-session';
+import dotenv from 'dotenv';
+import { Note, User, DatabaseResponse } from './types';
+import { Database } from './config/database';
+
+// Configure dotenv with explicit path to .env file
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+// Import configurations and middleware
+import './config/auth'; // Import passport configuration
+import { isAuthenticated } from './middleware/auth';
+import { requestLogger } from './middleware/logger';
+
+const app: Express = express();
+const PORT: number = parseInt(process.env.PORT || '3000', 10);
+
+// CORS middleware needs to be first
+app.use(cors({  
+  origin: process.env.FRONTEND_URL || '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true // Important for cookies/sessions
+}));
+
+// Request logging middleware
+app.use(requestLogger);
+
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// Set up session middleware
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'your-secret-key',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+  }
+}));
+
+// Initialize Passport and restore authentication state from session
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Initialize database
+const database = new Database();
+database.init().catch(console.error);
+
+// Health check endpoint
+app.get('/api/health', async (req: Request, res: Response) => {
+  try {
+    const healthCheck = await database.healthCheck();
+    res.json(healthCheck);
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: error instanceof Error ? error.message : 'Unknown error' });
+  }
+});
+
+// Auth endpoints
+app.get('/api/auth/google',
+  passport.authenticate('google', { scope: ['profile', 'email'] })
+);
+
+app.get('/api/auth/google/callback',
+  passport.authenticate('google', { 
+    failureRedirect: `${process.env.FRONTEND_URL}/login-failed`,
+    session: true
+  }),
+  (req: Request, res: Response) => {
+    res.redirect(process.env.FRONTEND_URL || '/');
+  }
+);
+
+app.get('/api/auth/google/callback',
+  passport.authenticate('google', { failureRedirect: '/login' }),
+  (req: Request, res: Response) => {
+    const timestamp = new Date().toISOString();
+    const user = req.user;
+    
+    // console.log(`[${timestamp}] Successful Google authentication - User: ${user.displayName} (${user.email}), ID: ${user.googleId}`);
+
+    console.log('  - Frontend URL ', process.env.FRONTEND_URL);
+    if(process.env.FRONTEND_URL !== undefined)
+      res.redirect(process.env.FRONTEND_URL);
+    else
+      console.error("FRONTEND URL IS NOT SPECIFIED");
+  }
+);
+
+// app.get('/api/auth/user', (req: Request, res: Response) => {
+//   if (req.user) {
+//     res.json({ user: req.user });
+//   } else {
+//     res.status(401).json({ message: 'Not authenticated' });
+//   }
+// });
+
+// app.post('/api/auth/logout', (req: Request, res: Response) => {
+//   req.logout((err) => {
+//     if (err) {
+//       return res.status(500).json({ message: 'Error logging out' });
+//     }
+//     res.json({ message: 'Logged out successfully' });
+//   });
+// });
+
+// Protected routes
+app.get('/api/notes', async (req: Request, res: Response) => {
+  try {
+    const result = await database.getAllNotes();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: error instanceof Error ? error.message : 'Error retrieving notes' 
+    });
+  }
+});
+
+app.post('/api/notes', async (req: Request, res: Response) => {
+  try {
+    const result = await database.createNote(req.body);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: error instanceof Error ? error.message : 'Error creating note' 
+    });
+  }
+});
+
+app.put('/api/notes/:id', async (req: Request, res: Response) => {
+  try {
+    const result = await database.updateNote(req.params.id, req.body.payload);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: error instanceof Error ? error.message : 'Error updating note' 
+    });
+  }
+});
+
+app.delete('/api/notes/:id', async (req: Request, res: Response) => {
+  try {
+    const result = await database.deleteNote(req.params.id);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: error instanceof Error ? error.message : 'Error deleting note' 
+    });
+  }
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});

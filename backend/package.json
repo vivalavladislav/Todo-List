@@ -4,8 +4,9 @@
   "description": "Backend for Todo List application",
   "main": "src/app.js",
   "scripts": {
-    "start": "node src/app.js",
-    "dev": "nodemon src/app.js",
+    "start": "node dist/app.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/app.ts",
+    "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
     "load-test": "artillery run tests/load-tests/get-notes-test.yml --record --key a9_b56e6g41yz2yprh5nw0xp3viyritbicb",
     "load-test:report": "artillery run --output report.json tests/load-tests/get-notes-test.yml && artillery report report.json"
@@ -21,8 +22,17 @@
     "passport-google-oauth20": "^2.0.0"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/express-session": "^1.18.2",
+    "@types/mongodb": "^4.0.6",
+    "@types/node": "^24.3.1",
+    "@types/passport": "^1.0.17",
+    "@types/passport-google-oauth20": "^2.0.16",
     "artillery": "^2.0.24",
-    "nodemon": "^3.0.1"
+    "nodemon": "^3.0.1",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.2"
   },
   "engines": {
     "node": "22.19.0"

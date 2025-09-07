@@ -1,51 +1,39 @@
-const { MongoClient } = require('mongodb');
+import { MongoClient, Collection, ObjectId } from 'mongodb';
+import { Note, User, DatabaseResponse } from '../types';
 
-class Database {
-    constructor() {
-        this.client = null;
-        this.db = null;
-        this.notesCollection = null;
-        this.usersCollection = null;
-    }
+export class Database {
+    private client: MongoClient | null = null;
+    private db: any = null;
+    private notesCollection: Collection | null = null;
+    private usersCollection: Collection | null = null;
 
-    async init() {
+    async init(): Promise<void> {
         if (!process.env.AZURE_COSMOS_CONNECTIONSTRING) {
             throw new Error('Missing required environment variable AZURE_COSMOS_CONNECTIONSTRING');
         }
 
         try {
             console.log('Initializing MongoDB client...');
-            // Create MongoDB connection string from Cosmos credentials
             const connectionString = process.env.AZURE_COSMOS_CONNECTIONSTRING;
 
-            // Initialize MongoDB client
-            this.client = new MongoClient(connectionString, {
-                useNewUrlParser: true,
-                useUnifiedTopology: true
-            });
+            this.client = new MongoClient(connectionString);
 
-            // Connect to MongoDB
             await this.client.connect();
             console.log('Connected to MongoDB successfully');
 
-            // Get reference to database
             this.db = this.client.db(process.env.COSMOS_DATABASE_ID);
-
-            // Get reference to collections
-            this.notesCollection = this.db.collection(`Notes`);
+            this.notesCollection = this.db.collection('Notes');
             this.usersCollection = this.db.collection('Users');
             console.log('Database and collections initialized successfully');
 
-            // Verify connection with a health check
             await this.healthCheck();
-            // await this.createNote();
         } catch (error) {
             console.error('Error initializing database:', error);
             throw error;
         }
     }
 
-    async findUserByAuthId(authPlatform, platformUserId) {
+    async findUserByAuthId(authPlatform: string, platformUserId: string): Promise<DatabaseResponse<User>> {
         try {
             if (!this.usersCollection) {
                 throw new Error('Users collection not initialized');
@@ -58,13 +46,11 @@ class Database {
                         platformUserId: platformUserId
                     }
                 }
-            });
-
-            console.log(`user found `, user !== undefined);
+            }) as User | null;
 
             return {
                 success: !!user,
-                user: user
+                user: user || undefined
             };
         } catch (error) {
             console.error('Error finding user:', error);
@@ -72,17 +58,19 @@ class Database {
         }
     }
 
-    async findOrCreateUserByAuthId(authPlatform, platformUserId, userData = {}) {
+    async findOrCreateUserByAuthId(
+        authPlatform: string, 
+        platformUserId: string, 
+        userData: Partial<User> = {}
+    ): Promise<DatabaseResponse<User>> {
         try {
-            // First try to find the user
             const existingUser = await this.findUserByAuthId(authPlatform, platformUserId);
             
-            if (existingUser.success) {
+            if (existingUser.success && existingUser.user) {
                 console.log('Found existing user:', existingUser.user._id);
                 return existingUser;
             }
 
-            // If user doesn't exist, create a new one
             console.log(`Creating new user for ${authPlatform} ID: ${platformUserId}`);
             return await this.createUser(authPlatform, platformUserId, userData);
         } catch (error) {
@@ -91,23 +79,27 @@ class Database {
         }
     }
 
-    async createUser(authPlatform, platformUserId, userData = {}) {
+    async createUser(
+        authPlatform: string, 
+        platformUserId: string, 
+        userData: Partial<User> = {}
+    ): Promise<DatabaseResponse<User>> {
         try {
             if (!this.usersCollection) {
                 throw new Error('Users collection not initialized');
             }
 
             const newUser = {
-                email: userData.email,
-                displayName: userData.displayName,
+                email: userData.email || '',
+                displayName: userData.displayName || '',
+                picture: userData.picture,
                 authProviders: [{
                     authPlatform,
                     platformUserId,
                     createdAt: new Date()
                 }],
                 createdAt: new Date(),
-                updatedAt: new Date(),
-                ...userData
+                updatedAt: new Date()
             };
 
             const result = await this.usersCollection.insertOne(newUser);
@@ -115,7 +107,7 @@ class Database {
 
             return {
                 success: true,
-                user: { ...newUser, _id: result.insertedId }
+                user: { ...newUser, _id: result.insertedId.toString() }
             };
         } catch (error) {
             console.error('Error creating user:', error);
@@ -123,14 +115,13 @@ class Database {
         }
     }
 
-    async getAllNotes() {
+    async getAllNotes(): Promise<DatabaseResponse<Note>> {
         try {
             if (!this.notesCollection) {
                 throw new Error('Notes collection not initialized');
             }
 
-            const notes = await this.notesCollection.find({}).toArray();
-            console.log(`Retrieved ${notes.length} notes`);
+            const notes = await this.notesCollection.find({}).toArray() as Note[];
             return {
                 success: true,
                 notes: notes
@@ -141,26 +132,23 @@ class Database {
         }
     }
 
-    async createNote(noteData = { id: "-1", payload: "First note" }) {
+    async createNote(noteData: Partial<Note>): Promise<DatabaseResponse<Note>> {
         try {
             if (!this.notesCollection) {
                 throw new Error('Notes collection not initialized');
             }
 
-            // Add timestamp to the note
-            const noteWithTimestamp = {
-                ...noteData,
+            const noteWithTimestamp: Note = {
+                payload: noteData.payload || '',
                 createdAt: new Date(),
                 updatedAt: new Date()
             };
 
             const result = await this.notesCollection.insertOne(noteWithTimestamp);
-            console.log('Note created successfully:', result.insertedId);
             
             return {
                 success: true,
-                id: result.insertedId,
-                note: noteWithTimestamp
+                note: { ...noteWithTimestamp, _id: result.insertedId.toString() }
             };
         } catch (error) {
             console.error('Error creating note:', error);
@@ -168,15 +156,13 @@ class Database {
         }
     }
 
-    async updateNote(noteId, payload) {
+    async updateNote(noteId: string, payload: string): Promise<DatabaseResponse<Note>> {
         try {
             if (!this.notesCollection) {
                 throw new Error('Notes collection not initialized');
             }
 
-            const { ObjectId } = require('mongodb');
             const now = new Date();
-            
             const result = await this.notesCollection.findOneAndUpdate(
                 { _id: new ObjectId(noteId) },
                 { 
@@ -194,7 +180,7 @@ class Database {
 
             return { 
                 success: true, 
-                note: result.value 
+                note: result.value as Note
             };
         } catch (error) {
             console.error('Error updating note:', error);
@@ -202,13 +188,12 @@ class Database {
         }
     }
 
-    async deleteNote(noteId) {
+    async deleteNote(noteId: string): Promise<DatabaseResponse<Note>> {
         try {
             if (!this.notesCollection) {
                 throw new Error('Notes collection not initialized');
             }
 
-            const { ObjectId } = require('mongodb');
             const result = await this.notesCollection.findOneAndDelete(
                 { _id: new ObjectId(noteId) }
             );
@@ -220,7 +205,7 @@ class Database {
             return { 
                 success: true, 
                 message: 'Note deleted successfully',
-                note: result.value 
+                note: result.value as Note
             };
         } catch (error) {
             console.error('Error deleting note:', error);
@@ -228,17 +213,13 @@ class Database {
         }
     }
 
-    async healthCheck() {
+    async healthCheck(): Promise<any> {
         try {
             if (!this.client) {
                 return { status: 'error', message: 'Database client not initialized' };
             }
 
-            // Test the connection by listing databases
             const dbs = await this.client.db().admin().listDatabases();
-            console.log('Available databases:', dbs.databases.map(db => db.name));
-
-            // Test the current database by listing collections
             if (this.db) {
                 const collections = await this.db.listCollections().toArray();
                 console.log('Collections in current database:', collections.map(col => col.name));
@@ -255,21 +236,16 @@ class Database {
             console.error('Health check failed:', error);
             return {
                 status: 'error',
-                message: error.message,
-                code: error.code
+                message: error instanceof Error ? error.message : 'Unknown error',
+                code: (error as any).code
             };
         }
     }
 
-    // Helper method to close the connection
-    async close() {
+    async close(): Promise<void> {
         if (this.client) {
             await this.client.close();
             console.log('Database connection closed');
         }
     }
 }
-
-// Create and export a single instance
-const db = new Database();
-module.exports = db;
