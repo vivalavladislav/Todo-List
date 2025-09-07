@@ -4,7 +4,7 @@ class Database {
     constructor() {
         this.client = null;
         this.db = null;
-        this.collection = null;
+        this.notesCollection = null;
     }
 
     async init() {
@@ -30,9 +30,9 @@ class Database {
             // Get reference to database
             this.db = this.client.db(process.env.COSMOS_DATABASE_ID);
 
-            // Get reference to collection
-            this.collection = this.db.collection(process.env.COSMOS_CONTAINER_ID);
-            console.log('Database and collection initialized successfully');
+            // Get reference to notes collection
+            this.notesCollection = this.db.collection(process.env.COSMOS_CONTAINER_ID);
+            console.log('Database and notes collection initialized successfully');
 
             // Verify connection with a health check
             await this.healthCheck();
@@ -43,17 +43,17 @@ class Database {
         }
     }
 
-    getCollection() {
-        return this.collection;
+    getNotesCollection() {
+        return this.notesCollection;
     }
 
     async getAllNotes() {
         try {
-            if (!this.collection) {
-                throw new Error('Database collection not initialized');
+            if (!this.notesCollection) {
+                throw new Error('Notes collection not initialized');
             }
 
-            const notes = await this.collection.find({}).toArray();
+            const notes = await this.notesCollection.find({}).toArray();
             console.log(`Retrieved ${notes.length} notes`);
             return {
                 success: true,
@@ -67,8 +67,8 @@ class Database {
 
     async createNote(noteData = { id: "-1", payload: "First note" }) {
         try {
-            if (!this.collection) {
-                throw new Error('Database collection not initialized');
+            if (!this.notesCollection) {
+                throw new Error('Notes collection not initialized');
             }
 
             // Add timestamp to the note
@@ -78,7 +78,7 @@ class Database {
                 updatedAt: new Date()
             };
 
-            const result = await this.collection.insertOne(noteWithTimestamp);
+            const result = await this.notesCollection.insertOne(noteWithTimestamp);
             console.log('Note created successfully:', result.insertedId);
             
             return {
@@ -94,14 +94,14 @@ class Database {
 
     async updateNote(noteId, payload) {
         try {
-            if (!this.collection) {
-                throw new Error('Database collection not initialized');
+            if (!this.notesCollection) {
+                throw new Error('Notes collection not initialized');
             }
 
             const { ObjectId } = require('mongodb');
             const now = new Date();
             
-            const result = await this.collection.findOneAndUpdate(
+            const result = await this.notesCollection.findOneAndUpdate(
                 { _id: new ObjectId(noteId) },
                 { 
                     $set: { 
@@ -128,12 +128,12 @@ class Database {
 
     async deleteNote(noteId) {
         try {
-            if (!this.collection) {
-                throw new Error('Database collection not initialized');
+            if (!this.notesCollection) {
+                throw new Error('Notes collection not initialized');
             }
 
             const { ObjectId } = require('mongodb');
-            const result = await this.collection.findOneAndDelete(
+            const result = await this.notesCollection.findOneAndDelete(
                 { _id: new ObjectId(noteId) }
             );
 
@@ -172,7 +172,7 @@ class Database {
                 status: 'healthy',
                 databases: dbs.databases.length,
                 currentDatabase: this.db?.databaseName || 'not connected',
-                currentCollection: this.collection?.collectionName || 'not connected'
+                notesCollection: this.notesCollection?.collectionName || 'not connected'
             };
         } catch (error) {
             console.error('Health check failed:', error);
