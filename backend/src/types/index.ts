@@ -1,5 +1,7 @@
+import { ObjectId } from 'mongodb';
+
 export interface Note {
-    _id?: string;
+    _id?: ObjectId;
     payload: string;
     createdAt?: Date;
     updatedAt?: Date;
@@ -15,7 +17,7 @@ export interface AuthProvider {
 }
 
 export interface User {
-    _id?: string;
+    _id?: ObjectId;
     email: string;
     displayName: string;
     picture?: string;

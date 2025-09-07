@@ -1,4 +1,4 @@
-import { MongoClient, Collection, ObjectId } from 'mongodb';
+import { MongoClient, Collection, ObjectId, Document } from 'mongodb';
 import { Note, User, DatabaseResponse } from '../types';
 
 export class Database {
@@ -24,7 +24,7 @@ export class Database {
             this.db = this.client.db(process.env.COSMOS_DATABASE_ID);
             this.notesCollection = this.db.collection('Notes');
             this.usersCollection = this.db.collection('Users');
-            console.log('Database and collections initialized successfully');
+            console.log('Database and collections initialized successfully, usersCollection !== undefined:', this.usersCollection !== undefined);
 
             await this.healthCheck();
         } catch (error) {
@@ -107,7 +107,7 @@ export class Database {
 
             return {
                 success: true,
-                user: { ...newUser, _id: result.insertedId.toString() }
+                user: { ...newUser, _id: result.insertedId }
             };
         } catch (error) {
             console.error('Error creating user:', error);
@@ -138,7 +138,7 @@ export class Database {
                 throw new Error('Notes collection not initialized');
             }
 
-            const noteWithTimestamp: Note = {
+            const noteWithTimestamp = {
                 payload: noteData.payload || '',
                 createdAt: new Date(),
                 updatedAt: new Date()
@@ -148,7 +148,7 @@ export class Database {
             
             return {
                 success: true,
-                note: { ...noteWithTimestamp, _id: result.insertedId.toString() }
+                note: { ...noteWithTimestamp, _id: result.insertedId }
             };
         } catch (error) {
             console.error('Error creating note:', error);
@@ -222,7 +222,7 @@ export class Database {
             const dbs = await this.client.db().admin().listDatabases();
             if (this.db) {
                 const collections = await this.db.listCollections().toArray();
-                console.log('Collections in current database:', collections.map(col => col.name));
+                console.log('Collections in current database:', collections.map((col: Document) => col.name));
             }
 
             return {
@@ -249,3 +249,13 @@ export class Database {
         }
     }
 }
+
+// Singleton instance
+let instance: Database | null = null;
+
+export const getDatabaseInstance = (): Database => {
+    if (!instance) {
+        instance = new Database();
+    }
+    return instance;
+};

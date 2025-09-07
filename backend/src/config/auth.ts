@@ -1,6 +1,6 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-import { Database } from './database';
+import { Database, getDatabaseInstance } from './database';
 import { User } from '../types';
 
 declare global {
@@ -16,15 +16,23 @@ declare global {
 
 // Serialize user for the session
 passport.serializeUser((user: Express.User, done) => {
+    if (!user) {
+        done(new Error('No user to serialize'), null);
+        return;
+    }
     done(null, user);
 });
 
 // Deserialize user from the session
 passport.deserializeUser((user: Express.User, done) => {
+    if (!user) {
+        done(new Error('No user to deserialize'), null);
+        return;
+    }
     done(null, user);
 });
 
-const db = new Database();
+const db = getDatabaseInstance();
 
 // Configure Google Strategy
 passport.use(new GoogleStrategy({
@@ -45,7 +53,19 @@ async (accessToken, refreshToken, profile, done) => {
             picture: profile.photos?.[0].value
         });
 
-        return done(null, result.user);
+        if (!result.user) {
+            return done(new Error('User not found and could not be created'), undefined);
+        }
+
+        // Convert MongoDB ObjectId to string for Passport serialization
+        const userForSession: Express.User = {
+            _id: result.user._id?.toString(),
+            email: result.user.email,
+            displayName: result.user.displayName,
+            picture: result.user.picture
+        };
+
+        return done(null, userForSession);
     } catch (error) {
         console.error('Error in Google authentication:', error);
         return done(error as Error, undefined);

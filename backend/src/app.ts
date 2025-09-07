@@ -6,7 +6,7 @@ import passport from 'passport';
 import session from 'express-session';
 import dotenv from 'dotenv';
 import { Note, User, DatabaseResponse } from './types';
-import { Database } from './config/database';
+import { Database, getDatabaseInstance } from './config/database';
 
 // Configure dotenv with explicit path to .env file
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -51,8 +51,7 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Initialize database
-const database = new Database();
-database.init().catch(console.error);
+const database = getDatabaseInstance();
 
 // Health check endpoint
 app.get('/api/health', async (req: Request, res: Response) => {
@@ -157,6 +156,16 @@ app.delete('/api/notes/:id', async (req: Request, res: Response) => {
 });
 
 // Start server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await database.init();
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error('Failed to start server:', error);
+    process.exit(1);
+  }
+};
+
+startServer();
