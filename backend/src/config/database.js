@@ -5,6 +5,7 @@ class Database {
         this.client = null;
         this.db = null;
         this.notesCollection = null;
+        this.usersCollection = null;
     }
 
     async init() {
@@ -30,9 +31,10 @@ class Database {
             // Get reference to database
             this.db = this.client.db(process.env.COSMOS_DATABASE_ID);
 
-            // Get reference to notes collection
-            this.notesCollection = this.db.collection(process.env.COSMOS_CONTAINER_ID);
-            console.log('Database and notes collection initialized successfully');
+            // Get reference to collections
+            this.notesCollection = this.db.collection(`Notes`);
+            this.usersCollection = this.db.collection('Users');
+            console.log('Database and collections initialized successfully');
 
             // Verify connection with a health check
             await this.healthCheck();
@@ -41,10 +43,6 @@ class Database {
             console.error('Error initializing database:', error);
             throw error;
         }
-    }
-
-    getNotesCollection() {
-        return this.notesCollection;
     }
 
     async getAllNotes() {
@@ -172,7 +170,8 @@ class Database {
                 status: 'healthy',
                 databases: dbs.databases.length,
                 currentDatabase: this.db?.databaseName || 'not connected',
-                notesCollection: this.notesCollection?.collectionName || 'not connected'
+                notesCollection: this.notesCollection?.collectionName || 'not connected',
+                usersCollection: this.usersCollection?.collectionName || 'not connected'
             };
         } catch (error) {
             console.error('Health check failed:', error);
