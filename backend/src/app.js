@@ -58,8 +58,8 @@ app.get('/api/auth/google/callback',
     console.log(`  - Email: ${user.email}`);
     console.log(`  - Name: ${user.name}`);
     console.log('  - Authentication method: Google OAuth');
-    
-    res.redirect(process.env.FRONTEND_URL || 'http://localhost:3000');
+    console.log('  - Frontend URL ', process.env.FRONTEND_URL);
+    res.redirect(process.env.FRONTEND_URL);
   }
 );
 
