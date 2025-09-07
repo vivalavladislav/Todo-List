@@ -33,3 +33,9 @@ export interface DatabaseResponse<T> {
     note?: T;
     message?: string;
 }
+
+export interface UserAuthResponse {
+    success: boolean;
+    user?: User;
+    message?: string;
+}

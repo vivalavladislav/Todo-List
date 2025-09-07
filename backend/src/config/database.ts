@@ -1,5 +1,5 @@
 import { MongoClient, Collection, ObjectId, Document } from 'mongodb';
-import { Note, User, DatabaseResponse } from '../types';
+import { Note, User, DatabaseResponse, UserAuthResponse } from '../types';
 
 export class Database {
     private client: MongoClient | null = null;
@@ -33,7 +33,7 @@ export class Database {
         }
     }
 
-    async findUserByAuthId(authPlatform: string, platformUserId: string): Promise<DatabaseResponse<User>> {
+    async findUserByAuthId(authPlatform: string, platformUserId: string): Promise<UserAuthResponse> {
         try {
             if (!this.usersCollection) {
                 throw new Error('Users collection not initialized');
@@ -54,7 +54,10 @@ export class Database {
             };
         } catch (error) {
             console.error('Error finding user:', error);
-            throw error;
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : 'Error finding user'
+            };
         }
     }
 
@@ -62,7 +65,7 @@ export class Database {
         authPlatform: string, 
         platformUserId: string, 
         userData: Partial<User> = {}
-    ): Promise<DatabaseResponse<User>> {
+    ): Promise<UserAuthResponse> {
         try {
             const existingUser = await this.findUserByAuthId(authPlatform, platformUserId);
             
@@ -75,7 +78,10 @@ export class Database {
             return await this.createUser(authPlatform, platformUserId, userData);
         } catch (error) {
             console.error('Error in findOrCreateUserByAuthId:', error);
-            throw error;
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : 'Error finding or creating user'
+            };
         }
     }
 
@@ -83,7 +89,7 @@ export class Database {
         authPlatform: string, 
         platformUserId: string, 
         userData: Partial<User> = {}
-    ): Promise<DatabaseResponse<User>> {
+    ): Promise<UserAuthResponse> {
         try {
             if (!this.usersCollection) {
                 throw new Error('Users collection not initialized');
@@ -111,7 +117,10 @@ export class Database {
             };
         } catch (error) {
             console.error('Error creating user:', error);
-            throw error;
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : 'Error creating user'
+            };
         }
     }
 
