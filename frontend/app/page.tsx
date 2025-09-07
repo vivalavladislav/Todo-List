@@ -2,6 +2,7 @@
 import { MouseEvent, useState, useEffect, useCallback } from 'react';
 import { checkBackendHealth, getAllNotes, createNote, updateNote, deleteNote } from './services/api';
 import type { Note } from './services/api';
+import GoogleLogin from './components/GoogleLogin';
 
 export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -200,6 +201,9 @@ export default function Home() {
             } z-20 md:translate-x-0 md:border-r md:h-[calc(100vh-89px)]`}
           >
             <div className="flex flex-col gap-2 p-2 h-full">
+              <div className="flex items-center justify-between mb-4">
+                <GoogleLogin backendUrl={selectedUrl} />
+              </div>
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-semibold">Notes List</h2>
                 <button
