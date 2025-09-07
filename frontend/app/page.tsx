@@ -1,5 +1,5 @@
 'use client';
-import { MouseEvent, useState, useEffect, useCallback } from 'react';
+import { MouseEvent, useState, useEffect, useCallback, useRef } from 'react';
 import { checkBackendHealth, getAllNotes, createNote, updateNote, deleteNote } from './services/api';
 import type { Note } from './services/api';
 import GoogleLogin from './components/GoogleLogin';
@@ -8,22 +8,8 @@ export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNote, setNewNote] = useState<string>('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);  // Start with drawer open
-  const [isLocalhost, setIsLocalhost] = useState(false);
+  const [selectedUrl, setSelectedUrl] = useState<string>('');
   
-  // Close drawer initially on desktop
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-      setIsDrawerOpen(false);
-    }
-  }, []);
-  const [selectedUrl, setSelectedUrl] = useState<string>('https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net');
-
-  // Check if we're on localhost
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setIsLocalhost(window.location.hostname === 'localhost');
-    }
-  }, []);
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [editedContent, setEditedContent] = useState<string>('');
   const [isTyping, setIsTyping] = useState(false);
@@ -34,14 +20,34 @@ export default function Home() {
     azure: 'https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net'
   };
 
-  const handleUrlChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
-    setSelectedUrl(e.target.value);
-  };
+  const isLocalhost = useCallback(() => selectedUrl === urls.local, [selectedUrl]);
 
-  // Fetch notes on page load
+  // Set URL based on environment
   useEffect(() => {
-    handleGetNotes();
-  }, [selectedUrl]);
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      setIsDrawerOpen(false);
+    }
+
+    if (typeof window !== 'undefined') {
+      const newUrl = window.location.hostname === 'localhost' ? urls.local : urls.azure;
+      setSelectedUrl(newUrl);
+    }
+  }, []);
+
+  // Track if we've done the initial fetch
+  const initialFetchDone = useRef(false);
+
+  // Fetch notes once after initial URL is set
+  useEffect(() => {
+    // skip default setting
+    if(selectedUrl === undefined || selectedUrl === '') 
+      return;
+
+    if (!initialFetchDone.current) {
+      handleGetNotes();
+      initialFetchDone.current = true;
+    }
+  }, [selectedUrl]); // Depends on selectedUrl but only executes once
 
   const handleHealthClick = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
     try {
@@ -56,6 +62,7 @@ export default function Home() {
 
   const handleGetNotes = async () => {
     try {
+      console.log('Url:', selectedUrl);
       const notesData = await getAllNotes(selectedUrl);
       setNotes(notesData);
     } catch (error) {
@@ -122,7 +129,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Top Bar */}
-      <div className={`sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4 ${isLocalhost ? '' : 'hidden'}`}>
+      <div className={`sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4 ${isLocalhost() ? '' : 'hidden'}`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 flex-1">
             <button
@@ -135,7 +142,9 @@ export default function Home() {
             <span className="font-semibold text-lg">Todo List</span>
             <select
               value={selectedUrl}
-              onChange={handleUrlChange}
+              onChange={(e) => {
+                setSelectedUrl(e.target.value)
+              }}
               className="max-w-[130px] p-2 rounded-lg border border-solid border-black/[.08] dark:border-white/[.145] bg-white dark:bg-black font-mono text-sm"
             >
               <option value={urls.local}>{urls.local}</option>
@@ -158,7 +167,7 @@ export default function Home() {
       </div>
 
       {/* Mobile Menu Button - Always visible on mobile when not on localhost */}
-      {!isLocalhost && (
+      {!isLocalhost() && (
         <div className="md:hidden sticky top-0 z-10 bg-white dark:bg-black border-b border-black/[.08] dark:border-white/[.145] p-4">
           <button
             onClick={() => setIsDrawerOpen(prev => !prev)}
