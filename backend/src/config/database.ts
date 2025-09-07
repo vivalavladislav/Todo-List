@@ -1,5 +1,5 @@
 import { MongoClient, Collection, ObjectId, Document } from 'mongodb';
-import { Note, User, DatabaseResponse, UserAuthResponse } from '../types';
+import { Note, User, DatabaseResponse, UserAuthResponse, NoteOperationResponse } from '../types';
 
 export class Database {
     private client: MongoClient | null = null;
@@ -124,10 +124,13 @@ export class Database {
         }
     }
 
-    async getAllNotes(): Promise<DatabaseResponse<Note>> {
+    async getAllNotes(): Promise<NoteOperationResponse> {
         try {
             if (!this.notesCollection) {
-                throw new Error('Notes collection not initialized');
+                return {
+                    success: false,
+                    message: 'Notes collection not initialized'
+                };
             }
 
             const notes = await this.notesCollection.find({}).toArray() as Note[];
@@ -137,14 +140,20 @@ export class Database {
             };
         } catch (error) {
             console.error('Error retrieving notes:', error);
-            throw error;
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : 'Error retrieving notes'
+            };
         }
     }
 
-    async createNote(noteData: Partial<Note>): Promise<DatabaseResponse<Note>> {
+    async createNote(noteData: Partial<Note>): Promise<NoteOperationResponse> {
         try {
             if (!this.notesCollection) {
-                throw new Error('Notes collection not initialized');
+                return {
+                    success: false,
+                    message: 'Notes collection not initialized'
+                };
             }
 
             const noteWithTimestamp = {
@@ -161,14 +170,20 @@ export class Database {
             };
         } catch (error) {
             console.error('Error creating note:', error);
-            throw error;
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : 'Error creating note'
+            };
         }
     }
 
-    async updateNote(noteId: string, payload: string): Promise<DatabaseResponse<Note>> {
+    async updateNote(noteId: string, payload: string): Promise<NoteOperationResponse> {
         try {
             if (!this.notesCollection) {
-                throw new Error('Notes collection not initialized');
+                return {
+                    success: false,
+                    message: 'Notes collection not initialized'
+                };
             }
 
             const now = new Date();
@@ -184,7 +199,10 @@ export class Database {
             );
 
             if (!result.value) {
-                throw new Error('Note not found');
+                return {
+                    success: false,
+                    message: 'Note not found'
+                };
             }
 
             return { 
@@ -193,14 +211,20 @@ export class Database {
             };
         } catch (error) {
             console.error('Error updating note:', error);
-            throw error;
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : 'Error updating note'
+            };
         }
     }
 
-    async deleteNote(noteId: string): Promise<DatabaseResponse<Note>> {
+    async deleteNote(noteId: string): Promise<NoteOperationResponse> {
         try {
             if (!this.notesCollection) {
-                throw new Error('Notes collection not initialized');
+                return {
+                    success: false,
+                    message: 'Notes collection not initialized'
+                };
             }
 
             const result = await this.notesCollection.findOneAndDelete(
@@ -208,7 +232,10 @@ export class Database {
             );
 
             if (!result.value) {
-                throw new Error('Note not found');
+                return {
+                    success: false,
+                    message: 'Note not found'
+                };
             }
 
             return { 
@@ -218,7 +245,10 @@ export class Database {
             };
         } catch (error) {
             console.error('Error deleting note:', error);
-            throw error;
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : 'Error deleting note'
+            };
         }
     }
 

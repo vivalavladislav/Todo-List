@@ -39,3 +39,10 @@ export interface UserAuthResponse {
     user?: User;
     message?: string;
 }
+
+export interface NoteOperationResponse {
+    success: boolean;
+    note?: Note;
+    notes?: Note[];
+    message?: string;
+}
