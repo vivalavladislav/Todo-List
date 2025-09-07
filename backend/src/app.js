@@ -53,7 +53,7 @@ app.get('/api/auth/google/callback',
     const timestamp = new Date().toISOString();
     const user = req.user;
     
-    console.log(`[${timestamp}] Successful Google authentication - User: ${user.name} (${user.email}), ID: ${user.googleId}`);
+    console.log(`[${timestamp}] Successful Google authentication - User: ${user.displayName} (${user.email}), ID: ${user.googleId}`);
 
     console.log('  - Frontend URL ', process.env.FRONTEND_URL);
     res.redirect(process.env.FRONTEND_URL);
