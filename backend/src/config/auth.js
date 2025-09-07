@@ -1,5 +1,6 @@
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
+const db = require('./database');
 
 // Serialize user for the session
 passport.serializeUser((user, done) => {
@@ -21,22 +22,18 @@ passport.use(new GoogleStrategy({
   },
   async (accessToken, refreshToken, profile, done) => {
     try {
-      // Here you would typically:
-      // 1. Check if user exists in your database
-      // 2. Create new user if they don't exist
-      // 3. Return user object
-      
       const timestamp = new Date().toISOString();
-      console.log(`[${timestamp}] Callback in passport`);
-      const user = {
-        googleId: profile.id,
+      console.log(`[${timestamp}] Processing Google authentication for user ${profile.id}`);
+
+      const result = await db.findOrCreateUserByAuthId('google', profile.id, {
         email: profile.emails[0].value,
-        name: profile.displayName,
-        picture: profile.photos[0].value
-      };
-      
-      return done(null, user);
+        displayName: profile.displayName
+      });
+
+      console.log(`[${timestamp}] User operation completed:`, result.user._id);
+      return done(null, result.user);
     } catch (error) {
+      console.error('Error in Google authentication:', error);
       return done(error, null);
     }
   }

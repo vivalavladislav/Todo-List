@@ -45,6 +45,84 @@ class Database {
         }
     }
 
+    async findUserByAuthId(authPlatform, platformUserId) {
+        try {
+            if (!this.usersCollection) {
+                throw new Error('Users collection not initialized');
+            }
+
+            const user = await this.usersCollection.findOne({
+                "authProviders": {
+                    $elemMatch: {
+                        authPlatform: authPlatform,
+                        platformUserId: platformUserId
+                    }
+                }
+            });
+
+            console.log(`user found `, user !== undefined);
+
+            return {
+                success: !!user,
+                user: user
+            };
+        } catch (error) {
+            console.error('Error finding user:', error);
+            throw error;
+        }
+    }
+
+    async findOrCreateUserByAuthId(authPlatform, platformUserId, userData = {}) {
+        try {
+            // First try to find the user
+            const existingUser = await this.findUserByAuthId(authPlatform, platformUserId);
+            
+            if (existingUser.success) {
+                console.log('Found existing user:', existingUser.user._id);
+                return existingUser;
+            }
+
+            // If user doesn't exist, create a new one
+            console.log(`Creating new user for ${authPlatform} ID: ${platformUserId}`);
+            return await this.createUser(authPlatform, platformUserId, userData);
+        } catch (error) {
+            console.error('Error in findOrCreateUserByAuthId:', error);
+            throw error;
+        }
+    }
+
+    async createUser(authPlatform, platformUserId, userData = {}) {
+        try {
+            if (!this.usersCollection) {
+                throw new Error('Users collection not initialized');
+            }
+
+            const newUser = {
+                email: userData.email,
+                displayName: userData.displayName,
+                authProviders: [{
+                    authPlatform,
+                    platformUserId,
+                    createdAt: new Date()
+                }],
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                ...userData
+            };
+
+            const result = await this.usersCollection.insertOne(newUser);
+            console.log('User created successfully:', result.insertedId);
+
+            return {
+                success: true,
+                user: { ...newUser, _id: result.insertedId }
+            };
+        } catch (error) {
+            console.error('Error creating user:', error);
+            throw error;
+        }
+    }
+
     async getAllNotes() {
         try {
             if (!this.notesCollection) {
