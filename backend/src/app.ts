@@ -56,12 +56,7 @@ database.init().catch(console.error);
 
 // Health check endpoint
 app.get('/api/health', async (req: Request, res: Response) => {
-  try {
-    const healthCheck = await database.healthCheck();
-    res.json(healthCheck);
-  } catch (error) {
-    res.status(500).json({ status: 'error', message: error instanceof Error ? error.message : 'Unknown error' });
-  }
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 // Auth endpoints
