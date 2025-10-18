@@ -19,17 +19,22 @@ interface JWTPayload {
 // Configure dotenv with explicit path to .env file
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
+import { validateEnv } from './config/env';
+
+// Validate environment variables
+validateEnv();
+
 // Import configurations and middleware
 import './config/auth'; // Import passport configuration
 import { isAuthenticated } from './middleware/auth';
 import { requestLogger } from './middleware/logger';
 
 const app: Express = express();
-const PORT: number = parseInt(process.env.PORT || '3000', 10);
+const PORT: number = parseInt(process.env.PORT!, 10);
 
 // CORS middleware needs to be first
 app.use(cors({  
-  origin: process.env.FRONTEND_URL || '*',
+  origin: process.env.FRONTEND_URL!,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
   exposedHeaders: ['Set-Cookie'],
@@ -45,7 +50,7 @@ app.use(cookieParser());
 
 // Set up session middleware
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'your-secret-key',
+  secret: process.env.SESSION_SECRET!,
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -230,14 +235,33 @@ app.delete('/api/notes/:id', verifyJWT, async (req: Request, res: Response) => {
 // Start server
 const startServer = async () => {
   try {
+    console.log('\n🚀 Starting server initialization...');
+    
+    // Database initialization
+    console.log('📦 Initializing database connection...');
     await database.init();
+    console.log('✅ Database connection established');
+    
+    // Start the server
     app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+      console.log(`
+Server is running! 🎉
+🔗 Local:            http://localhost:${PORT}
+🌐 Environment:      ${process.env.NODE_ENV}
+🔒 Cookie Security:  ${process.env.NODE_ENV === 'production' ? 'Strict (secure)' : 'Development mode'}
+🎯 Frontend URL:     ${process.env.FRONTEND_URL}
+      `);
     });
   } catch (error) {
-    console.error('Failed to start server:', error);
+    console.error('\n❌ Failed to start server:', error);
     process.exit(1);
   }
 };
+
+// Ensure we handle any unhandled rejections
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
+  process.exit(1);
+});
 
 startServer();
