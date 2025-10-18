@@ -31,7 +31,8 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
   exposedHeaders: ['Set-Cookie'],
-  credentials: true // Important for cookies/sessions
+  credentials: true, // Important for cookies/sessions
+  preflightContinue: true
 }));
 
 // Request logging middleware
@@ -41,18 +42,22 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Middleware to ensure proper cookie settings
+app.use((req: Request, res: Response, next: NextFunction) => {
+  res.set('Access-Control-Allow-Credentials', 'true');
+  next();
+});
+
 // Set up session middleware
 app.use(session({
   secret: process.env.SESSION_SECRET!,
   resave: false,
   saveUninitialized: false,
-  proxy: true, // Required for secure cookies with proxied requests
   cookie: {
-    secure: true, // Required for cross-origin cookies
+    secure: true,
     httpOnly: true,
-    sameSite: 'none', // Required for cross-origin cookies
-    maxAge: 24 * 60 * 60 * 1000, // 24 hours
-    domain: process.env.NODE_ENV === 'production' ? '.azurewebsites.net' : undefined // Set domain in production
+    sameSite: 'none',
+    maxAge: 24 * 60 * 60 * 1000 // 24 hours
   }
 }));
 
@@ -86,11 +91,10 @@ app.get('/api/auth/google/callback',
       // Set the JWT token in an HTTP-only cookie
       res.cookie('jwt', user.token, {
         httpOnly: true,
-        secure: true, // Always use secure cookies
-        sameSite: 'none', // Required for cross-origin
+        secure: true,
+        sameSite: 'none',
         path: '/',
-        maxAge: 24 * 60 * 60 * 1000, // 24 hours
-        domain: process.env.NODE_ENV === 'production' ? '.azurewebsites.net' : undefined // Set domain in production
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
       });
 
       console.log(`[${timestamp}] JWT token set in cookie for user: ${user.displayName}`);
