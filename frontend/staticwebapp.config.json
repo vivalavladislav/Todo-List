@@ -1,8 +1,0 @@
-{
-  "routes": [
-    {
-      "route": "/api/*",
-      "rewrite": "https://todobackend-hqfrebdpg9ftgmhy.northeurope-01.azurewebsites.net/api/*"
-    }
-  ]
-}
