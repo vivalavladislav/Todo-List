@@ -185,7 +185,7 @@ export class Database {
         }
     }
 
-    async updateNote(noteId: string, payload: string): Promise<NoteOperationResponse> {
+    async updateNote(noteId: string, userId: string, payload: string): Promise<NoteOperationResponse> {
         try {
             if (!this.notesCollection) {
                 return {
@@ -196,7 +196,10 @@ export class Database {
 
             const now = new Date();
             const result = await this.notesCollection.findOneAndUpdate(
-                { _id: new ObjectId(noteId) },
+                { 
+                    _id: new ObjectId(noteId),
+                    userId: userId // Only update if the note belongs to the user
+                },
                 { 
                     $set: { 
                         payload: payload,
@@ -226,7 +229,7 @@ export class Database {
         }
     }
 
-    async deleteNote(noteId: string): Promise<NoteOperationResponse> {
+    async deleteNote(noteId: string, userId: string): Promise<NoteOperationResponse> {
         try {
             if (!this.notesCollection) {
                 return {
@@ -236,7 +239,10 @@ export class Database {
             }
 
             const result = await this.notesCollection.findOneAndDelete(
-                { _id: new ObjectId(noteId) }
+                { 
+                    _id: new ObjectId(noteId),
+                    userId: userId // Only delete if the note belongs to the user
+                }
             );
 
             if (!result.value) {

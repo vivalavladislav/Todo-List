@@ -143,9 +143,23 @@ app.get('/api/notes', verifyJWT, async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/notes', async (req: Request, res: Response) => {
+app.post('/api/notes', verifyJWT, async (req: Request, res: Response) => {
   try {
-    const result = await database.createNote(req.body);
+    const user = req.user as UserParsedFromJWT;
+    
+    if (!user._id) {
+      return res.status(401).json({
+        success: false,
+        message: 'User ID not found in token'
+      });
+    }
+
+    const noteData = {
+      ...req.body,
+      userId: user._id
+    };
+
+    const result = await database.createNote(noteData);
     res.json(result);
   } catch (error) {
     res.status(500).json({ 
@@ -155,9 +169,26 @@ app.post('/api/notes', async (req: Request, res: Response) => {
   }
 });
 
-app.put('/api/notes/:id', async (req: Request, res: Response) => {
+app.put('/api/notes/:id', verifyJWT, async (req: Request, res: Response) => {
   try {
-    const result = await database.updateNote(req.params.id, req.body.payload);
+    const user = req.user as UserParsedFromJWT;
+    
+    if (!user._id) {
+      return res.status(401).json({
+        success: false,
+        message: 'User ID not found in token'
+      });
+    }
+
+    const result = await database.updateNote(req.params.id, user._id, req.body.payload);
+    
+    if (!result.success) {
+      return res.status(404).json({
+        success: false,
+        message: 'Note not found or you do not have permission to update it'
+      });
+    }
+    
     res.json(result);
   } catch (error) {
     res.status(500).json({ 
@@ -167,9 +198,26 @@ app.put('/api/notes/:id', async (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/notes/:id', async (req: Request, res: Response) => {
+app.delete('/api/notes/:id', verifyJWT, async (req: Request, res: Response) => {
   try {
-    const result = await database.deleteNote(req.params.id);
+    const user = req.user as UserParsedFromJWT;
+    
+    if (!user._id) {
+      return res.status(401).json({
+        success: false,
+        message: 'User ID not found in token'
+      });
+    }
+
+    const result = await database.deleteNote(req.params.id, user._id);
+    
+    if (!result.success) {
+      return res.status(404).json({
+        success: false,
+        message: 'Note not found or you do not have permission to delete it'
+      });
+    }
+    
     res.json(result);
   } catch (error) {
     res.status(500).json({ 
