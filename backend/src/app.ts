@@ -45,6 +45,7 @@ app.use(cookieParser());
 // Middleware to ensure proper cookie settings
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.set('Access-Control-Allow-Credentials', 'true');
+  res.set('Access-Control-Allow-Origin', process.env.FRONTEND_URL!);
   next();
 });
 
