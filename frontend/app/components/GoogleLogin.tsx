@@ -18,32 +18,35 @@ const GoogleLogin = ({ backendUrl, onAuthStateChanged }: GoogleLoginProps) => {
     const finalizeAuthentication = async (token: string) => {
       try {
         const response = await finalizeAuth(backendUrl, token);
-        if (response.success) {
+        if (response.success && response.user) {
           setUser(response.user);
           onAuthStateChanged?.(response.user);
         }
       } catch (error) {
         console.error('Error finalizing authentication:', error);
         onAuthStateChanged?.(null);
+      } finally {
+        setLoading(false);
       }
     };
 
-        // If no token, check if user is already logged in
     const checkUser = async () => {
-      if(backendUrl === "") 
-        return;
-      
-      // Check for token in URL parameters
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get('token');
-      if (token) {
-        finalizeAuthentication(token);
-        // Clean up the URL
-        window.history.replaceState({}, document.title, window.location.pathname);
+      if(backendUrl === "") {
+        setLoading(false);
         return;
       }
-    }
+      
+      // Check for token in URL parameters
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('token');
+        if (token) {
+          finalizeAuthentication(token);
+          // Clean up the URL
+          window.history.replaceState({}, document.title, window.location.pathname);
+          return;
+        }
+      }
 
       try {
         const userData = await getCurrentUser(backendUrl);
