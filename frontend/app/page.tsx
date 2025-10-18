@@ -1,7 +1,7 @@
 'use client';
 import { MouseEvent, useState, useEffect, useCallback, useRef } from 'react';
 import { checkBackendHealth, getAllNotes, createNote, updateNote, deleteNote } from './services/api';
-import type { Note } from './services/api';
+import type { Note, User } from './services/api';
 import GoogleLogin from './components/GoogleLogin';
 
 export default function Home() {
@@ -9,6 +9,7 @@ export default function Home() {
   const [newNote, setNewNote] = useState<string>('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);  // Start with drawer open
   const [selectedUrl, setSelectedUrl] = useState<string>('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [editedContent, setEditedContent] = useState<string>('');
@@ -34,20 +35,16 @@ export default function Home() {
     }
   }, []);
 
-  // Track if we've done the initial fetch
-  const initialFetchDone = useRef(false);
-
-  // Fetch notes once after initial URL is set
-  useEffect(() => {
-    // skip default setting
-    if(selectedUrl === undefined || selectedUrl === '') 
-      return;
-
-    if (!initialFetchDone.current) {
+  const handleAuthStateChanged = useCallback((user: User | null) => {
+    setIsAuthenticated(!!user);
+    if (user && selectedUrl) {
+      // User is logged in, fetch notes
       handleGetNotes();
-      initialFetchDone.current = true;
+    } else {
+      // User is logged out, clear notes
+      setNotes([]);
     }
-  }, [selectedUrl]); // Depends on selectedUrl but only executes once
+  }, [selectedUrl]);
 
   const handleHealthClick = async (e: MouseEvent<HTMLButtonElement>): Promise<void> => {
     try {
@@ -211,7 +208,10 @@ export default function Home() {
           >
             <div className="flex flex-col gap-2 p-2 h-full">
               <div className="flex items-center justify-between mb-4">
-                <GoogleLogin />
+                <GoogleLogin 
+                  backendUrl={selectedUrl} 
+                  onAuthStateChanged={handleAuthStateChanged}
+                />
               </div>
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-semibold">Notes List</h2>
@@ -229,12 +229,22 @@ export default function Home() {
                       alert(`Error creating note: ${error instanceof Error ? error.message : String(error)}`);
                     }
                   }}
-                  className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm h-8 px-3"
+                  className={`rounded-full border border-solid transition-colors flex items-center justify-center font-medium text-sm h-8 px-3 ${
+                    isAuthenticated 
+                      ? 'border-black/[.08] dark:border-white/[.145] hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent cursor-pointer' 
+                      : 'border-black/[.04] dark:border-white/[.072] text-black/40 dark:text-white/40 cursor-not-allowed'
+                  }`}
+                  disabled={!isAuthenticated}
+                  title={isAuthenticated ? 'Create a new note' : 'Please sign in to create notes'}
                 >
                   New Note
                 </button>
               </div>
-              {notes.length > 0 ? (
+              {!isAuthenticated ? (
+                <p className="text-gray-500 dark:text-gray-400 py-4">
+                  Please login first to see your notes.
+                </p>
+              ) : notes.length > 0 ? (
                 <div className="flex flex-col gap-2 h-[calc(100vh-180px)] overflow-y-auto pr-4">
                   {[...notes]
                     .sort((a, b) => {
@@ -270,7 +280,7 @@ export default function Home() {
                 </div>
               ) : (
                 <p className="text-gray-500 dark:text-gray-400 py-4">
-                  No notes available. Click &quot;Get all notes&quot; to fetch notes.
+                  Click the &quot;New Note&quot; button to create your first note.
                 </p>
               )}
             </div>

@@ -97,6 +97,66 @@ app.get('/api/auth/google/callback',
   }
 );
 
+// Get current user info
+app.get('/api/auth/user', verifyJWT, (req: Request, res: Response) => {
+  try {
+    const user = req.user as UserParsedFromJWT;
+    
+    if (user) {
+      res.json({ 
+        success: true,
+        user: {
+          displayName: user.displayName,
+          email: user.email
+        }
+      });
+    } else {
+      res.status(401).json({ 
+        success: false,
+        message: 'Not authenticated' 
+      });
+    }
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: error instanceof Error ? error.message : 'Error retrieving user info' 
+    });
+  }
+});
+
+// Sign out endpoint
+app.post('/api/auth/logout', (req: Request, res: Response) => {
+  try {
+    // Clear the JWT cookie
+    res.cookie('jwt', '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      path: '/',
+      expires: new Date(0) // Expire immediately
+    });
+
+    // Clear the session
+    req.logout((err) => {
+      if (err) {
+        return res.status(500).json({ 
+          success: false, 
+          message: 'Error during logout' 
+        });
+      }
+      res.json({ 
+        success: true, 
+        message: 'Logged out successfully' 
+      });
+    });
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error during logout' 
+    });
+  }
+});
+
 // Protected routes
 app.get('/api/notes', verifyJWT, async (req: Request, res: Response) => {
   try {

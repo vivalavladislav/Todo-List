@@ -5,6 +5,22 @@ interface GetHealthResponse {
   url?: string;
 }
 
+export interface User {
+  displayName: string;
+  email: string;
+}
+
+interface UserResponse {
+  success: boolean;
+  user?: User;
+  message?: string;
+}
+
+interface LogoutResponse {
+  success: boolean;
+  message: string;
+}
+
 const fetchWithCredentials = (url: string, options: RequestInit = {}) => {
   return fetch(url, {
     ...options,
@@ -27,6 +43,13 @@ interface NotesResponse {
   success: boolean;
   notes: Note[];
 }
+
+export const logout = async (baseUrl: string): Promise<LogoutResponse> => {
+  const response = await fetchWithCredentials(`${baseUrl}/api/auth/logout`, {
+    method: 'POST'
+  });
+  return await response.json();
+};
 
 export const checkBackendHealth = async (baseUrl: string): Promise<GetHealthResponse> => {
   const url = `${baseUrl}/api`;
@@ -100,6 +123,21 @@ export const deleteNote = async (baseUrl: string, noteId: string): Promise<void>
   } catch (error) {
     console.error('Delete note error:', error);
     throw error;
+  }
+};
+
+export const getCurrentUser = async (baseUrl: string): Promise<User | null> => {
+  try {
+    const response = await fetchWithCredentials(`${baseUrl}/api/auth/user`);
+    const data: UserResponse = await response.json();
+    
+    if (data.success && data.user) {
+      return data.user;
+    }
+    return null;
+  } catch (error) {
+    console.error('Get user error:', error);
+    return null;
   }
 };
 
