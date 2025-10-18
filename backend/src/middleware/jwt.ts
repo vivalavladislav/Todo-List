@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { UserParsedFromJWT } from '../types';
 
 export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
+    console.log("vlad cookie present, ", req.cookies?.vlad);
     const token = req.cookies?.jwt;
     
     if (!token) {

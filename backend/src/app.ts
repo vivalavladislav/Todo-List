@@ -97,6 +97,13 @@ app.get('/api/auth/google/callback',
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
       });
 
+      res.cookie("vlad", "hello", {
+        secure: true,
+        httpOnly: true,
+        sameSite: 'none',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours  
+      });
+
       console.log(`[${timestamp}] JWT token set in cookie for user: ${user.displayName}`);
     }
 
