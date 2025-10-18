@@ -10,12 +10,6 @@ import { Note, User, DatabaseResponse, UserParsedFromJWT } from './types';
 import { Database, getDatabaseInstance } from './config/database';
 import { verifyJWT } from './middleware/jwt';
 
-interface JWTPayload {
-    userId: string;
-    email: string;
-    displayName: string;
-}
-
 // Configure dotenv with explicit path to .env file
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
@@ -26,7 +20,6 @@ validateEnv();
 
 // Import configurations and middleware
 import './config/auth'; // Import passport configuration
-import { isAuthenticated } from './middleware/auth';
 import { requestLogger } from './middleware/logger';
 
 const app: Express = express();
@@ -103,23 +96,6 @@ app.get('/api/auth/google/callback',
     res.redirect(process.env.FRONTEND_URL || '/');
   }
 );
-
-// app.get('/api/auth/user', (req: Request, res: Response) => {
-//   if (req.user) {
-//     res.json({ user: req.user });
-//   } else {
-//     res.status(401).json({ message: 'Not authenticated' });
-//   }
-// });
-
-// app.post('/api/auth/logout', (req: Request, res: Response) => {
-//   req.logout((err) => {
-//     if (err) {
-//       return res.status(500).json({ message: 'Error logging out' });
-//     }
-//     res.json({ message: 'Logged out successfully' });
-//   });
-// });
 
 // Protected routes
 app.get('/api/notes', verifyJWT, async (req: Request, res: Response) => {
