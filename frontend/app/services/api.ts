@@ -14,6 +14,7 @@ interface UserResponse {
   success: boolean;
   user?: User;
   message?: string;
+  token?: string;
 }
 
 interface LogoutResponse {
@@ -43,6 +44,19 @@ interface NotesResponse {
   success: boolean;
   notes: Note[];
 }
+
+export const finalizeAuth = async (baseUrl: string, token: string): Promise<UserResponse> => {
+  const response = await fetchWithCredentials(`${baseUrl}/api/auth/finalize`, {
+    method: 'POST',
+    body: JSON.stringify({ token })
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to finalize authentication');
+  }
+
+  return response.json();
+};
 
 export const logout = async (baseUrl: string): Promise<LogoutResponse> => {
   const response = await fetchWithCredentials(`${baseUrl}/api/auth/logout`, {

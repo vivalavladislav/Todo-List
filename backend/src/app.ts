@@ -6,6 +6,7 @@ import passport from 'passport';
 import session from 'express-session';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
+import jwt from 'jsonwebtoken';
 import { Note, User, DatabaseResponse, UserParsedFromJWT } from './types';
 import { Database, getDatabaseInstance } from './config/database';
 import { verifyJWT } from './middleware/jwt';
@@ -89,28 +90,56 @@ app.get('/api/auth/google/callback',
     const user = req.user as Express.User & { token?: string };
     
     if (user && user.token) {
-      // Set the JWT token in an HTTP-only cookie
-      res.cookie('jwt', user.token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'none',
-        path: '/',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
-      });
-
-      res.cookie("vlad", "hello", {
-        secure: true,
-        httpOnly: true,
-        sameSite: 'none',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours  
-      });
-
-      console.log(`[${timestamp}] JWT token set in cookie for user: ${user.displayName}`);
+      // Return the token in the URL fragment
+      const redirectUrl = new URL(process.env.FRONTEND_URL || '/');
+      redirectUrl.searchParams.set('token', user.token);
+      console.log(`[${timestamp}] Redirecting with token for user: ${user.displayName}`);
+      res.redirect(redirectUrl.toString());
+    } else {
+      res.redirect(process.env.FRONTEND_URL || '/');
     }
-
-    res.redirect(process.env.FRONTEND_URL || '/');
   }
 );
+
+// Finalize authentication by setting the JWT cookie
+app.post('/api/auth/finalize', (req: Request, res: Response) => {
+  const { token } = req.body;
+  console.log("finalize, token ", token);
+
+  if (!token) {
+    return res.status(400).json({
+      success: false,
+      message: 'Token is required'
+    });
+  }
+
+  try {
+    // Verify the token is valid
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as UserParsedFromJWT;
+    
+    // Set the JWT token in an HTTP-only cookie
+    res.cookie('jwt', token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+      path: '/',
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    });
+
+    return res.json({
+      success: true,
+      user: {
+        displayName: decoded.displayName,
+        email: decoded.email
+      }
+    });
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid token'
+    });
+  }
+});
 
 // Get current user info
 app.get('/api/auth/user', verifyJWT, (req: Request, res: Response) => {
