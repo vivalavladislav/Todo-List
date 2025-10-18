@@ -46,11 +46,13 @@ app.use(session({
   secret: process.env.SESSION_SECRET!,
   resave: false,
   saveUninitialized: false,
+  proxy: true, // Required for secure cookies with proxied requests
   cookie: {
-    secure: process.env.NODE_ENV === 'production',
+    secure: true, // Required for cross-origin cookies
     httpOnly: true,
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    sameSite: 'none', // Required for cross-origin cookies
+    maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    domain: process.env.NODE_ENV === 'production' ? '.azurewebsites.net' : undefined // Set domain in production
   }
 }));
 
@@ -84,10 +86,11 @@ app.get('/api/auth/google/callback',
       // Set the JWT token in an HTTP-only cookie
       res.cookie('jwt', user.token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production', // Only send cookie over HTTPS in production
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        secure: true, // Always use secure cookies
+        sameSite: 'none', // Required for cross-origin
         path: '/',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        domain: process.env.NODE_ENV === 'production' ? '.azurewebsites.net' : undefined // Set domain in production
       });
 
       console.log(`[${timestamp}] JWT token set in cookie for user: ${user.displayName}`);
