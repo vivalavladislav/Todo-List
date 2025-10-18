@@ -1,7 +1,14 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Database, getDatabaseInstance } from './database';
-import { User } from '../types';
+import { User, CustomJwtPayload } from '../types';
+import jwt from 'jsonwebtoken';
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET is not defined in environment variables');
+}
 
 declare global {
     namespace Express {
@@ -10,6 +17,7 @@ declare global {
             email: string;
             displayName: string;
             picture?: string;
+            token?: string;
         }
     }
 }
@@ -57,12 +65,27 @@ async (accessToken, refreshToken, profile, done) => {
             return done(new Error('User not found and could not be created'), undefined);
         }
 
-        // Convert MongoDB ObjectId to string for Passport serialization
+        // Generate JWT token
+        const payload: Omit<CustomJwtPayload, 'iat' | 'exp'> = {
+            _id: result.user._id?.toString() || '',
+            email: result.user.email,
+            displayName: result.user.displayName
+        };
+        
+        const token = jwt.sign(
+            payload,
+            JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        console.log("issued token ", token);
+        // Convert MongoDB ObjectId to string and include token for Passport serialization
         const userForSession: Express.User = {
             _id: result.user._id?.toString(),
             email: result.user.email,
             displayName: result.user.displayName,
-            picture: result.user.picture
+            picture: result.user.picture,
+            token // Include token for use in the callback route
         };
 
         return done(null, userForSession);

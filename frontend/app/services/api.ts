@@ -5,6 +5,17 @@ interface GetHealthResponse {
   url?: string;
 }
 
+const fetchWithCredentials = (url: string, options: RequestInit = {}) => {
+  return fetch(url, {
+    ...options,
+    credentials: 'include',
+    headers: {
+      ...options.headers,
+      'Content-Type': 'application/json',
+    }
+  });
+}
+
 export interface Note {
   _id: string;
   payload: string;
@@ -20,7 +31,7 @@ interface NotesResponse {
 export const checkBackendHealth = async (baseUrl: string): Promise<GetHealthResponse> => {
   const url = `${baseUrl}/api`;
   try {
-    const response = await fetch(url, {
+    const response = await fetchWithCredentials(url, {
       method: 'GET',
     });
     const data: GetHealthResponse = await response.json();
@@ -37,7 +48,7 @@ export const checkBackendHealth = async (baseUrl: string): Promise<GetHealthResp
 
 export const getAllNotes = async (baseUrl: string): Promise<Note[]> => {
   try {
-    const response = await fetch(`${baseUrl}/api/notes`);
+    const response = await fetchWithCredentials(`${baseUrl}/api/notes`);
     const data: NotesResponse = await response.json();
     console.log('Get notes response:', data);
     if (data.success) {
@@ -56,11 +67,8 @@ export const createNote = async (baseUrl: string, payload: string): Promise<Note
   }
 
   try {
-    const response = await fetch(`${baseUrl}/api/notes`, {
+    const response = await fetchWithCredentials(`${baseUrl}/api/notes`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify({ payload }),
     });
 
@@ -79,7 +87,7 @@ export const createNote = async (baseUrl: string, payload: string): Promise<Note
 
 export const deleteNote = async (baseUrl: string, noteId: string): Promise<void> => {
   try {
-    const response = await fetch(`${baseUrl}/api/notes/${noteId}`, {
+    const response = await fetchWithCredentials(`${baseUrl}/api/notes/${noteId}`, {
       method: 'DELETE',
     });
 
@@ -101,11 +109,8 @@ export const updateNote = async (baseUrl: string, noteId: string, payload: strin
   }
 
   try {
-    const response = await fetch(`${baseUrl}/api/notes/${noteId}`, {
+    const response = await fetchWithCredentials(`${baseUrl}/api/notes/${noteId}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify({ payload }),
     });
 

@@ -4,9 +4,17 @@ import bodyParser from 'body-parser';
 import path from 'path';
 import passport from 'passport';
 import session from 'express-session';
+import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import { Note, User, DatabaseResponse } from './types';
 import { Database, getDatabaseInstance } from './config/database';
+import { verifyJWT } from './middleware/jwt';
+
+interface JWTPayload {
+    userId: string;
+    email: string;
+    displayName: string;
+}
 
 // Configure dotenv with explicit path to .env file
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -23,7 +31,8 @@ const PORT: number = parseInt(process.env.PORT || '3000', 10);
 app.use(cors({  
   origin: process.env.FRONTEND_URL || '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
+  exposedHeaders: ['Set-Cookie'],
   credentials: true // Important for cookies/sessions
 }));
 
@@ -32,6 +41,7 @@ app.use(requestLogger);
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // Set up session middleware
 app.use(session({
@@ -69,23 +79,23 @@ app.get('/api/auth/google/callback',
     session: true
   }),
   (req: Request, res: Response) => {
-    res.redirect(process.env.FRONTEND_URL || '/');
-  }
-);
-
-app.get('/api/auth/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login' }),
-  (req: Request, res: Response) => {
     const timestamp = new Date().toISOString();
-    const user = req.user;
-    
-    // console.log(`[${timestamp}] Successful Google authentication - User: ${user.displayName} (${user.email}), ID: ${user.googleId}`);
+    const user = req.user as Express.User & { token?: string };
+    console.log("token \t", user.token)
+    if (user && user.token) {
+      // Set the JWT token in an HTTP-only cookie
+      res.cookie('jwt', user.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production', // Only send cookie over HTTPS in production
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        path: '/',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      });
 
-    console.log('  - Frontend URL ', process.env.FRONTEND_URL);
-    if(process.env.FRONTEND_URL !== undefined)
-      res.redirect(process.env.FRONTEND_URL);
-    else
-      console.error("FRONTEND URL IS NOT SPECIFIED");
+      console.log(`[${timestamp}] JWT token set in cookie for user: ${user.displayName}`);
+    }
+
+    res.redirect(process.env.FRONTEND_URL || '/');
   }
 );
 
@@ -107,9 +117,17 @@ app.get('/api/auth/google/callback',
 // });
 
 // Protected routes
-app.get('/api/notes', async (req: Request, res: Response) => {
+app.get('/api/notes', verifyJWT, async (req: Request, res: Response) => {
   try {
+    console.log("in get all notes");
+    const user = req.user as JWTPayload;
     const result = await database.getAllNotes();
+    
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+    
+    // Filter notes for the user if needed
     res.json(result);
   } catch (error) {
     res.status(500).json({ 

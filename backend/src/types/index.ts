@@ -1,4 +1,11 @@
 import { ObjectId } from 'mongodb';
+import { Secret, JwtPayload } from 'jsonwebtoken';
+
+export interface CustomJwtPayload extends JwtPayload {
+    _id: string;
+    email: string;
+    displayName: string;
+}
 
 export interface Note {
     _id?: ObjectId;
