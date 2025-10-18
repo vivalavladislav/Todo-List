@@ -229,13 +229,8 @@ export default function Home() {
                       alert(`Error creating note: ${error instanceof Error ? error.message : String(error)}`);
                     }
                   }}
-                  className={`rounded-full border border-solid transition-colors flex items-center justify-center font-medium text-sm h-8 px-3 ${
-                    isAuthenticated 
-                      ? 'border-black/[.08] dark:border-white/[.145] hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent cursor-pointer' 
-                      : 'border-black/[.04] dark:border-white/[.072] text-black/40 dark:text-white/40 cursor-not-allowed'
-                  }`}
-                  disabled={!isAuthenticated}
-                  title={isAuthenticated ? 'Create a new note' : 'Please sign in to create notes'}
+                  className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent cursor-pointer font-medium text-sm h-8 px-3"
+                  title="Create a new note"
                 >
                   New Note
                 </button>
