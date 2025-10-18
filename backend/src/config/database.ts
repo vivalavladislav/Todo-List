@@ -124,7 +124,7 @@ export class Database {
         }
     }
 
-    async getAllNotes(): Promise<NoteOperationResponse> {
+    async getAllNotes(userId: string): Promise<NoteOperationResponse> {
         try {
             if (!this.notesCollection) {
                 return {
@@ -133,7 +133,7 @@ export class Database {
                 };
             }
 
-            const notes = await this.notesCollection.find({}).toArray() as Note[];
+            const notes = await this.notesCollection.find({ userId }).toArray() as Note[];
             return {
                 success: true,
                 notes: notes
@@ -156,8 +156,16 @@ export class Database {
                 };
             }
 
+            if (!noteData.userId) {
+                return {
+                    success: false,
+                    message: 'userId is required'
+                };
+            }
+
             const noteWithTimestamp = {
                 payload: noteData.payload || '',
+                userId: noteData.userId,
                 createdAt: new Date(),
                 updatedAt: new Date()
             };

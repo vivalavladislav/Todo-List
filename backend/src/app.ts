@@ -6,7 +6,7 @@ import passport from 'passport';
 import session from 'express-session';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
-import { Note, User, DatabaseResponse } from './types';
+import { Note, User, DatabaseResponse, UserParsedFromJWT } from './types';
 import { Database, getDatabaseInstance } from './config/database';
 import { verifyJWT } from './middleware/jwt';
 
@@ -81,7 +81,7 @@ app.get('/api/auth/google/callback',
   (req: Request, res: Response) => {
     const timestamp = new Date().toISOString();
     const user = req.user as Express.User & { token?: string };
-    console.log("token \t", user.token)
+    
     if (user && user.token) {
       // Set the JWT token in an HTTP-only cookie
       res.cookie('jwt', user.token, {
@@ -119,15 +119,21 @@ app.get('/api/auth/google/callback',
 // Protected routes
 app.get('/api/notes', verifyJWT, async (req: Request, res: Response) => {
   try {
-    console.log("in get all notes");
-    const user = req.user as JWTPayload;
-    const result = await database.getAllNotes();
+    const user = req.user as UserParsedFromJWT;
+    
+    if (!user._id) {
+      return res.status(401).json({
+        success: false,
+        message: 'User ID not found in token'
+      });
+    }
+
+    const result = await database.getAllNotes(user._id);
     
     if (!result.success) {
       return res.status(400).json(result);
     }
     
-    // Filter notes for the user if needed
     res.json(result);
   } catch (error) {
     res.status(500).json({ 

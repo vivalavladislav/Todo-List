@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { CustomJwtPayload } from '../types';
+import { UserParsedFromJWT } from '../types';
 
 export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
     const JWT_SECRET = process.env.JWT_SECRET;
@@ -25,7 +25,7 @@ export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
     }
 
     try {
-        const decoded = jwt.verify(token, JWT_SECRET) as CustomJwtPayload;
+        const decoded = jwt.verify(token, JWT_SECRET) as UserParsedFromJWT;
         
         // Set user properties that match the Express.User interface
         req.user = {

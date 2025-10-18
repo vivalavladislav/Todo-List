@@ -1,7 +1,7 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Database, getDatabaseInstance } from './database';
-import { User, CustomJwtPayload } from '../types';
+import { User, UserParsedFromJWT } from '../types';
 import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -66,7 +66,7 @@ async (accessToken, refreshToken, profile, done) => {
         }
 
         // Generate JWT token
-        const payload: Omit<CustomJwtPayload, 'iat' | 'exp'> = {
+        const payload: Omit<UserParsedFromJWT, 'iat' | 'exp'> = {
             _id: result.user._id?.toString() || '',
             email: result.user.email,
             displayName: result.user.displayName
@@ -78,7 +78,6 @@ async (accessToken, refreshToken, profile, done) => {
             { expiresIn: '24h' }
         );
 
-        console.log("issued token ", token);
         // Convert MongoDB ObjectId to string and include token for Passport serialization
         const userForSession: Express.User = {
             _id: result.user._id?.toString(),
