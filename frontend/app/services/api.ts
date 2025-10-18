@@ -46,7 +46,7 @@ interface NotesResponse {
 }
 
 export const finalizeAuth = async (baseUrl: string, token: string): Promise<UserResponse> => {
-  const response = await fetchWithCredentials(`${baseUrl}/api/auth/finalize`, {
+  const response = await fetchWithCredentials(`/api/auth/finalize`, {
     method: 'POST',
     body: JSON.stringify({ token })
   });
@@ -59,7 +59,7 @@ export const finalizeAuth = async (baseUrl: string, token: string): Promise<User
 };
 
 export const logout = async (baseUrl: string): Promise<LogoutResponse> => {
-  const response = await fetchWithCredentials(`${baseUrl}/api/auth/logout`, {
+  const response = await fetchWithCredentials(`/api/auth/logout`, {
     method: 'POST'
   });
   return await response.json();
@@ -85,7 +85,7 @@ export const checkBackendHealth = async (baseUrl: string): Promise<GetHealthResp
 
 export const getAllNotes = async (baseUrl: string): Promise<Note[]> => {
   try {
-    const response = await fetchWithCredentials(`${baseUrl}/api/notes`);
+    const response = await fetchWithCredentials(`/api/notes`);
     const data: NotesResponse = await response.json();
     console.log('Get notes response:', data);
     if (data.success) {
@@ -104,7 +104,7 @@ export const createNote = async (baseUrl: string, payload: string): Promise<Note
   }
 
   try {
-    const response = await fetchWithCredentials(`${baseUrl}/api/notes`, {
+    const response = await fetchWithCredentials(`/api/notes`, {
       method: 'POST',
       body: JSON.stringify({ payload }),
     });
@@ -124,7 +124,7 @@ export const createNote = async (baseUrl: string, payload: string): Promise<Note
 
 export const deleteNote = async (baseUrl: string, noteId: string): Promise<void> => {
   try {
-    const response = await fetchWithCredentials(`${baseUrl}/api/notes/${noteId}`, {
+    const response = await fetchWithCredentials(`/api/notes/${noteId}`, {
       method: 'DELETE',
     });
 
@@ -142,7 +142,7 @@ export const deleteNote = async (baseUrl: string, noteId: string): Promise<void>
 
 export const getCurrentUser = async (baseUrl: string): Promise<User | null> => {
   try {
-    const response = await fetchWithCredentials(`${baseUrl}/api/auth/user`);
+    const response = await fetchWithCredentials(`/api/auth/user`);
     const data: UserResponse = await response.json();
     
     if (data.success && data.user) {
@@ -161,7 +161,7 @@ export const updateNote = async (baseUrl: string, noteId: string, payload: strin
   }
 
   try {
-    const response = await fetchWithCredentials(`${baseUrl}/api/notes/${noteId}`, {
+    const response = await fetchWithCredentials(`/api/notes/${noteId}`, {
       method: 'PUT',
       body: JSON.stringify({ payload }),
     });
