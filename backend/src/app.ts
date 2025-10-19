@@ -76,7 +76,10 @@ app.get('/api/health', async (req: Request, res: Response) => {
 
 // Auth endpoints
 app.get('/api/auth/google',
-  passport.authenticate('google', { scope: ['profile', 'email'] })
+  passport.authenticate('google', { 
+    scope: ['profile', 'email'],
+    prompt: 'select_account' // This forces Google account picker
+  })
 );
 
 app.get('/api/auth/google/callback',
@@ -96,13 +99,6 @@ app.get('/api/auth/google/callback',
         sameSite: 'none',
         path: '/',
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
-      });
-
-      res.cookie("vlad", "hello", {
-        secure: true,
-        httpOnly: true,
-        sameSite: 'none',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours  
       });
 
       console.log(`[${timestamp}] JWT token set in cookie for user: ${user.displayName}`);
@@ -142,16 +138,7 @@ app.get('/api/auth/user', verifyJWT, (req: Request, res: Response) => {
 // Sign out endpoint
 app.post('/api/auth/logout', (req: Request, res: Response) => {
   try {
-    // Clear the JWT cookie
-    res.cookie('jwt', '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      path: '/',
-      expires: new Date(0) // Expire immediately
-    });
-
-    // Clear the session
+    // Clear session first
     req.logout((err) => {
       if (err) {
         return res.status(500).json({ 
@@ -159,6 +146,21 @@ app.post('/api/auth/logout', (req: Request, res: Response) => {
           message: 'Error during logout' 
         });
       }
+
+      // Clear all auth related cookies
+      const cookieOptions = {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
+        path: '/',
+        expires: new Date(0) // Expire immediately
+      };
+
+      // Clear JWT
+      res.cookie('jwt', '', cookieOptions);
+      // Clear session cookie
+      res.clearCookie('connect.sid', cookieOptions);
+
       res.json({ 
         success: true, 
         message: 'Logged out successfully' 

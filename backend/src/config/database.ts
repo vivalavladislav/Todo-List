@@ -111,6 +111,17 @@ export class Database {
             const result = await this.usersCollection.insertOne(newUser);
             console.log('User created successfully:', result.insertedId);
 
+            // Create a welcome note for the new user
+            const welcomeNote = {
+                payload: `Hi! This is a greeting from the author. Please find bugs and try to break the app. Send me feedback at vlad.sviatetskyi@gmail.com`,
+                userId: result.insertedId.toString(),
+                createdAt: new Date(),
+                updatedAt: new Date()
+            };
+
+            await this.notesCollection?.insertOne(welcomeNote);
+            console.log('Welcome note created for user:', result.insertedId);
+
             return {
                 success: true,
                 user: { ...newUser, _id: result.insertedId }
