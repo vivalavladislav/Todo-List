@@ -1,3 +1,5 @@
+import { MAX_NOTE_LENGTH } from '../constants';
+
 interface GetHealthResponse {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any;
@@ -89,6 +91,12 @@ export const createNote = async (baseUrl: string, payload: string): Promise<Note
     throw new Error('Note content cannot be empty');
   }
 
+  if (payload.length > MAX_NOTE_LENGTH) {
+    const message = `Note is too long. Maximum length is ${MAX_NOTE_LENGTH} characters.`;
+    alert(message);
+    throw new Error(message);
+  }
+
   try {
     const response = await fetchWithCredentials(`${baseUrl}/api/notes`, {
       method: 'POST',
@@ -144,6 +152,12 @@ export const getCurrentUser = async (baseUrl: string): Promise<User | null> => {
 export const updateNote = async (baseUrl: string, noteId: string, payload: string): Promise<Note> => {
   if (!payload.trim()) {
     throw new Error('Note content cannot be empty');
+  }
+
+  if (payload.length > MAX_NOTE_LENGTH) {
+    const message = `Note is too long. Maximum length is ${MAX_NOTE_LENGTH} characters.`;
+    alert(message);
+    throw new Error(message);
   }
 
   try {

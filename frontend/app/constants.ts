@@ -1,0 +1,1 @@
+export const MAX_NOTE_LENGTH = 100000; // Maximum characters allowed in a note

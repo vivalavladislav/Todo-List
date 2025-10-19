@@ -1,5 +1,6 @@
 'use client';
 import { MouseEvent, useState, useEffect, useCallback, useRef } from 'react';
+import { MAX_NOTE_LENGTH } from './constants';
 import { checkBackendHealth, getAllNotes, createNote, updateNote, deleteNote } from './services/api';
 import type { Note, User } from './services/api';
 import GoogleLogin from './components/GoogleLogin';
@@ -327,12 +328,22 @@ export default function Home() {
                     <textarea
                       className="w-full h-full bg-transparent resize-none focus:outline-none p-8"
                       value={editedContent}
+                      maxLength={MAX_NOTE_LENGTH}
                       onChange={(e) => {
-                        setEditedContent(e.target.value);
+                        const newValue = e.target.value;
+                        if (newValue.length > MAX_NOTE_LENGTH) {
+                          alert(`Note cannot be longer than ${MAX_NOTE_LENGTH} characters. Current length: ${newValue.length}`);
+                          setEditedContent(newValue.slice(0, MAX_NOTE_LENGTH));
+                        } else {
+                          setEditedContent(newValue);
+                        }
                         setIsTyping(true);
                       }}
                       onBlur={handleUpdateNote}
                     />
+                    <div className="absolute bottom-4 left-4 text-sm text-gray-500 dark:text-gray-400">
+                      {editedContent.length}/{MAX_NOTE_LENGTH}
+                    </div>
                     {updateStatus && (
                       <div className="absolute bottom-4 right-4 text-sm text-gray-500 dark:text-gray-400">
                         {updateStatus}
