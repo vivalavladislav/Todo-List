@@ -64,7 +64,7 @@ const GoogleLogin = ({ backendUrl, onAuthStateChanged }: GoogleLoginProps) => {
   }, [backendUrl, onAuthStateChanged]);
 
   const handleGoogleLogin = () => {
-    window.location.href = `${backendUrl}/api/auth/google`;
+    window.location.href = `/api/auth/google`;
   };
 
   if (loading) {
