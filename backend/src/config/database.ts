@@ -113,7 +113,7 @@ export class Database {
 
             // Create a welcome note for the new user
             const welcomeNote = {
-                payload: `Hi! This is a greeting from the author. Please find bugs and try to break the app. Send me feedback at vlad.sviatetskyi@gmail.com`,
+                payload: `Hi! This is a greeting from the author. Please find bugs and try to break the app. Send me feedback at details-sinking-5g@icloud.com`,
                 userId: result.insertedId.toString(),
                 createdAt: new Date(),
                 updatedAt: new Date()
