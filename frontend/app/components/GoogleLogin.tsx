@@ -88,11 +88,11 @@ const GoogleLogin = ({ backendUrl, onAuthStateChanged }: GoogleLoginProps) => {
     };
 
     return (
-      <div className={styles.userInfo}>
-        <span className={styles.userName}>Welcome, {user.displayName}!</span>
+      <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-black rounded border border-black/[.08] dark:border-white/[.145]">
+        <span className="text-sm text-black dark:text-white font-medium">Welcome, {user.displayName}!</span>
         <button 
           onClick={handleLogout}
-          className={styles.logoutButton}
+          className="px-3 py-1.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded text-sm transition-colors ml-3"
         >
           Sign out
         </button>
