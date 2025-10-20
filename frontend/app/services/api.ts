@@ -1,4 +1,5 @@
 import { MAX_NOTE_LENGTH } from '../constants';
+import { getAccessToken } from '../utils/tokenManager';
 
 interface GetHealthResponse {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -16,6 +17,7 @@ interface UserResponse {
   success: boolean;
   user?: User;
   message?: string;
+  accessToken?: string;
 }
 
 interface LogoutResponse {
@@ -24,13 +26,30 @@ interface LogoutResponse {
 }
 
 const fetchWithCredentials = (url: string, options: RequestInit = {}) => {
+  const accessToken = getAccessToken();
+  
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  // Add existing headers from options
+  if (options.headers) {
+    Object.entries(options.headers).forEach(([key, value]) => {
+      if (typeof value === 'string') {
+        headers[key] = value;
+      }
+    });
+  }
+
+  // Add Authorization header if access token exists
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`;
+  }
+
   return fetch(url, {
     ...options,
     credentials: 'include',
-    headers: {
-      ...options.headers,
-      'Content-Type': 'application/json',
-    }
+    headers
   });
 }
 
@@ -50,6 +69,22 @@ export const logout = async (baseUrl: string): Promise<LogoutResponse> => {
   const response = await fetchWithCredentials(`${baseUrl}/api/auth/logout`, {
     method: 'POST'
   });
+  return await response.json();
+};
+
+export const refreshAccessToken = async (baseUrl: string, refreshToken: string): Promise<UserResponse> => {
+  const response = await fetch(`${baseUrl}/api/auth/refresh`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ refreshToken })
+  });
+  
+  if (!response.ok) {
+    throw new Error('Failed to refresh token');
+  }
+  
   return await response.json();
 };
 

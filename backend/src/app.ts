@@ -141,7 +141,7 @@ app.get('/api/auth/user', verifyAccessToken, (req: Request, res: Response) => {
 // Refresh token endpoint
 app.post('/api/auth/refresh', async (req: Request, res: Response) => {
   try {
-    const refreshToken = req.cookies.refreshToken;
+    const refreshToken = req.body.refreshToken;
     
     if (!refreshToken) {
       return res.status(401).json({
@@ -162,7 +162,11 @@ app.post('/api/auth/refresh', async (req: Request, res: Response) => {
     res.json({ 
       success: true,
       message: 'Access token refreshed',
-      accessToken: accessToken
+      accessToken: accessToken,
+      user: {
+        displayName: payload.displayName,
+        email: payload.email
+      }
     });
   } catch (error) {
     console.error('Error refreshing token:', error);

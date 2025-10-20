@@ -45,7 +45,11 @@ export const verifyRefreshToken = (token: string): UserParsedFromJWT => {
 };
 
 export const verifyAccessToken = (req: Request, res: Response, next: NextFunction) => {
-    const token = req.cookies?.jwt;
+    // Get token from Authorization header
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.startsWith('Bearer ') 
+        ? authHeader.substring(7) 
+        : null;
     
     if (!token) {
         console.log("token is not present");

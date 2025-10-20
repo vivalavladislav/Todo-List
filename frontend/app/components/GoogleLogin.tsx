@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import styles from './GoogleLogin.module.css';
-import { getCurrentUser, User, logout } from '../services/api';
+import { refreshAccessToken, User, logout } from '../services/api';
+import { getRefreshToken, setAccessToken, clearAllTokens } from '../utils/tokenManager';
 
 interface GoogleLoginProps {
   backendUrl: string;
@@ -15,18 +16,38 @@ const GoogleLogin = ({ backendUrl, onAuthStateChanged }: GoogleLoginProps) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is logged in
+    // Check if user is logged in by using refresh token
     const checkUser = async () => {
-      if(backendUrl ==="") 
+      if(backendUrl === "") 
         return;
+      
       try {
-        const userData = await getCurrentUser(backendUrl);
-        setUser(userData);
-        // Notify parent component about auth state change
-        onAuthStateChanged?.(userData);
+        const refreshToken = getRefreshToken();
+        
+        if (!refreshToken) {
+          // No refresh token, user is not logged in
+          onAuthStateChanged?.(null);
+          setLoading(false);
+          return;
+        }
+
+        // Call refresh endpoint to get new access token and user info
+        const response = await refreshAccessToken(backendUrl, refreshToken);
+        
+        if (response.success && response.user && response.accessToken) {
+          // Store the new access token
+          setAccessToken(response.accessToken);
+          setUser(response.user);
+          onAuthStateChanged?.(response.user);
+        } else {
+          // Invalid refresh token
+          clearAllTokens();
+          onAuthStateChanged?.(null);
+        }
       } catch (error) {
-        console.error('Error fetching user:', error);
-        // Notify parent component about auth state change
+        console.error('Error refreshing token:', error);
+        // Clear tokens if refresh fails
+        clearAllTokens();
         onAuthStateChanged?.(null);
       } finally {
         setLoading(false);
@@ -52,12 +73,17 @@ const GoogleLogin = ({ backendUrl, onAuthStateChanged }: GoogleLoginProps) => {
     const handleLogout = async () => {
       try {
         await logout(backendUrl);
+        clearAllTokens();
         setUser(null);
         // Notify parent about logout
         onAuthStateChanged?.(null);
         window.location.reload(); // Refresh the page to reset the application state
       } catch (error) {
         console.error('Error logging out:', error);
+        // Clear tokens even if logout request fails
+        clearAllTokens();
+        setUser(null);
+        onAuthStateChanged?.(null);
       }
     };
 

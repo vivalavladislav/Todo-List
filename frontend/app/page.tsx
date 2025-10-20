@@ -4,6 +4,7 @@ import { MAX_NOTE_LENGTH } from './constants';
 import { checkBackendHealth, getAllNotes, createNote, updateNote, deleteNote } from './services/api';
 import type { Note, User } from './services/api';
 import GoogleLogin from './components/GoogleLogin';
+import { setAccessToken, setRefreshToken } from './utils/tokenManager';
 
 export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -23,6 +24,27 @@ export default function Home() {
   };
 
   const isLocalhost = useCallback(() => selectedUrl === urls.local, [selectedUrl]);
+
+  // Parse tokens from URL and store them
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const accessTokenFromUrl = urlParams.get('accessToken');
+      const refreshTokenFromUrl = urlParams.get('refreshToken');
+
+      if (accessTokenFromUrl && refreshTokenFromUrl) {
+        // Store tokens
+        setAccessToken(accessTokenFromUrl);
+        setRefreshToken(refreshTokenFromUrl);
+        
+        console.log('Tokens received and stored');
+
+        // Clean URL by removing token parameters
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+  }, []);
 
   // Set URL based on environment
   useEffect(() => {
