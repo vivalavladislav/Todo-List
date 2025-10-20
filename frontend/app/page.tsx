@@ -1,5 +1,5 @@
 'use client';
-import { MouseEvent, useState, useEffect, useCallback, useRef } from 'react';
+import { MouseEvent, useState, useEffect, useCallback } from 'react';
 import { MAX_NOTE_LENGTH } from './constants';
 import { checkBackendHealth, getAllNotes, createNote, updateNote, deleteNote } from './services/api';
 import type { Note, User } from './services/api';

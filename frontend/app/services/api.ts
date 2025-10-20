@@ -50,7 +50,7 @@ const fetchWithCredentials = async (url: string, options: RequestInit = {}): Pro
   };
 
   // First attempt with current access token
-  let accessToken = getAccessToken();
+  const accessToken = getAccessToken();
   let response = await fetch(url, {
     ...options,
     credentials: 'include',
