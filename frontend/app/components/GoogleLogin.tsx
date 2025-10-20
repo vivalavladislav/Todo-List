@@ -63,8 +63,8 @@ const GoogleLogin = ({ backendUrl, onAuthStateChanged }: GoogleLoginProps) => {
 
   if (loading) {
     return (
-      <div className={styles.googleButton}>
-        <span>Loading...</span>
+      <div className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-black border border-black/[.08] dark:border-white/[.145] rounded">
+        <span className="text-sm text-black dark:text-white">Loading...</span>
       </div>
     );
   }
