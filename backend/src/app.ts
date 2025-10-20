@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import { Note, User, DatabaseResponse, UserParsedFromJWT } from './types';
 import { Database, getDatabaseInstance } from './config/database';
-import { verifyJWT } from './middleware/jwt';
+import { verifyAccessToken, generateTokens, verifyRefreshToken, generateAccessToken } from './middleware/jwt';
 
 // Configure dotenv with explicit path to .env file
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -82,6 +82,7 @@ app.get('/api/auth/google',
   })
 );
 
+
 app.get('/api/auth/google/callback',
   passport.authenticate('google', { 
     failureRedirect: `${process.env.FRONTEND_URL}/login-failed`,
@@ -89,27 +90,29 @@ app.get('/api/auth/google/callback',
   }),
   (req: Request, res: Response) => {
     const timestamp = new Date().toISOString();
-    const user = req.user as Express.User & { token?: string };
+    const user = req.user as User;
     
-    if (user && user.token) {
-      // Set the JWT token in an HTTP-only cookie
-      res.cookie('jwt', user.token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'none',
-        path: '/',
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    if (user && user._id) {
+      // Generate access and refresh tokens
+      const { accessToken, refreshToken } = generateTokens({
+        _id: user._id.toString(),
+        email: user.email,
+        displayName: user.displayName
       });
 
-      console.log(`[${timestamp}] JWT token set in cookie for user: ${user.displayName}`);
+      console.log(`[${timestamp}] Tokens generated for user: ${user.displayName}`);
+      
+      // Redirect to frontend with tokens in URL params
+      const redirectUrl = `${process.env.FRONTEND_URL}?accessToken=${encodeURIComponent(accessToken)}&refreshToken=${encodeURIComponent(refreshToken)}`;
+      res.redirect(redirectUrl);
+    } else {
+      res.redirect(`${process.env.FRONTEND_URL}/login-failed`);
     }
-
-    res.redirect(process.env.FRONTEND_URL || '/');
   }
 );
 
 // Get current user info
-app.get('/api/auth/user', verifyJWT, (req: Request, res: Response) => {
+app.get('/api/auth/user', verifyAccessToken, (req: Request, res: Response) => {
   try {
     const user = req.user as UserParsedFromJWT;
     
@@ -131,6 +134,41 @@ app.get('/api/auth/user', verifyJWT, (req: Request, res: Response) => {
     res.status(500).json({ 
       success: false, 
       message: error instanceof Error ? error.message : 'Error retrieving user info' 
+    });
+  }
+});
+
+// Refresh token endpoint
+app.post('/api/auth/refresh', async (req: Request, res: Response) => {
+  try {
+    const refreshToken = req.cookies.refreshToken;
+    
+    if (!refreshToken) {
+      return res.status(401).json({
+        success: false,
+        message: 'No refresh token provided'
+      });
+    }
+
+    // Verify refresh token
+    const payload = verifyRefreshToken(refreshToken);
+
+    const accessToken = generateAccessToken({
+      _id: payload._id,
+      email: payload.email,
+      displayName: payload.displayName
+    });
+
+    res.json({ 
+      success: true,
+      message: 'Access token refreshed',
+      accessToken: accessToken
+    });
+  } catch (error) {
+    console.error('Error refreshing token:', error);
+    res.status(401).json({
+      success: false,
+      message: 'Invalid refresh token'
     });
   }
 });
@@ -175,7 +213,7 @@ app.post('/api/auth/logout', (req: Request, res: Response) => {
 });
 
 // Protected routes
-app.get('/api/notes', verifyJWT, async (req: Request, res: Response) => {
+app.get('/api/notes', verifyAccessToken, async (req: Request, res: Response) => {
   try {
     const user = req.user as UserParsedFromJWT;
     
@@ -201,7 +239,7 @@ app.get('/api/notes', verifyJWT, async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/notes', verifyJWT, async (req: Request, res: Response) => {
+app.post('/api/notes', verifyAccessToken, async (req: Request, res: Response) => {
   try {
     const user = req.user as UserParsedFromJWT;
     
@@ -227,7 +265,7 @@ app.post('/api/notes', verifyJWT, async (req: Request, res: Response) => {
   }
 });
 
-app.put('/api/notes/:id', verifyJWT, async (req: Request, res: Response) => {
+app.put('/api/notes/:id', verifyAccessToken, async (req: Request, res: Response) => {
   try {
     const user = req.user as UserParsedFromJWT;
     
@@ -256,7 +294,7 @@ app.put('/api/notes/:id', verifyJWT, async (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/notes/:id', verifyJWT, async (req: Request, res: Response) => {
+app.delete('/api/notes/:id', verifyAccessToken, async (req: Request, res: Response) => {
   try {
     const user = req.user as UserParsedFromJWT;
     

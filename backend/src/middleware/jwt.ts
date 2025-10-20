@@ -2,8 +2,49 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { UserParsedFromJWT } from '../types';
 
-export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
-    console.log("vlad cookie present, ", req.cookies?.vlad);
+const ACCESS_TOKEN_EXPIRY = '15m';  // 15 minutes
+const REFRESH_TOKEN_EXPIRY = '7d';  // 7 days
+
+export const generateAccessToken = (payload: UserParsedFromJWT): string => {
+    if (!process.env.JWT_SECRET) {
+        throw new Error('JWT secret not configured');
+    }
+
+    return jwt.sign(
+        payload,
+        process.env.JWT_SECRET,
+        { expiresIn: ACCESS_TOKEN_EXPIRY }
+    );
+};
+
+export const generateRefreshToken = (payload: UserParsedFromJWT): string => {
+    if (!process.env.REFRESH_TOKEN_SECRET) {
+        throw new Error('Refresh token secret not configured');
+    }
+
+    return jwt.sign(
+        payload,
+        process.env.REFRESH_TOKEN_SECRET,
+        { expiresIn: REFRESH_TOKEN_EXPIRY }
+    );
+};
+
+export const generateTokens = (payload: UserParsedFromJWT): { accessToken: string; refreshToken: string } => {
+    return {
+        accessToken: generateAccessToken(payload),
+        refreshToken: generateRefreshToken(payload)
+    };
+};
+
+export const verifyRefreshToken = (token: string): UserParsedFromJWT => {
+    if (!process.env.REFRESH_TOKEN_SECRET) {
+        throw new Error('Refresh token secret not configured');
+    }
+
+    return jwt.verify(token, process.env.REFRESH_TOKEN_SECRET) as UserParsedFromJWT;
+};
+
+export const verifyAccessToken = (req: Request, res: Response, next: NextFunction) => {
     const token = req.cookies?.jwt;
     
     if (!token) {

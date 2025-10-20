@@ -60,6 +60,16 @@ const requiredEnvVars: EnvVar[] = [
             }
             return true;
         }
+    },
+    {
+        name: 'REFRESH_TOKEN_SECRET',
+        description: 'Secret for refresh token generation and verification',
+        validate: (value) => {
+            if (value.length < 32) {
+                return 'should be at least 32 characters long for security';
+            }
+            return true;
+        }
     }
 ];
 
