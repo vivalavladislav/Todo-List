@@ -1,5 +1,5 @@
 import { MAX_NOTE_LENGTH } from '../constants';
-import { getAccessToken } from '../utils/tokenManager';
+import { getAccessToken, setAccessToken, getRefreshToken, clearAllTokens } from '../utils/tokenManager';
 
 interface GetHealthResponse {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,32 +25,84 @@ interface LogoutResponse {
   message: string;
 }
 
-const fetchWithCredentials = (url: string, options: RequestInit = {}) => {
-  const accessToken = getAccessToken();
-  
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+const fetchWithCredentials = async (url: string, options: RequestInit = {}): Promise<Response> => {
+  // Helper function to build headers with access token
+  const buildHeaders = (token: string | null): Record<string, string> => {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+
+    // Add existing headers from options
+    if (options.headers) {
+      Object.entries(options.headers).forEach(([key, value]) => {
+        if (typeof value === 'string') {
+          headers[key] = value;
+        }
+      });
+    }
+
+    // Add Authorization header if access token exists
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return headers;
   };
 
-  // Add existing headers from options
-  if (options.headers) {
-    Object.entries(options.headers).forEach(([key, value]) => {
-      if (typeof value === 'string') {
-        headers[key] = value;
-      }
-    });
-  }
-
-  // Add Authorization header if access token exists
-  if (accessToken) {
-    headers['Authorization'] = `Bearer ${accessToken}`;
-  }
-
-  return fetch(url, {
+  // First attempt with current access token
+  let accessToken = getAccessToken();
+  let response = await fetch(url, {
     ...options,
     credentials: 'include',
-    headers
+    headers: buildHeaders(accessToken)
   });
+
+  // If 401, attempt to refresh token and retry once
+  if (response.status === 401) {
+    const refreshToken = getRefreshToken();
+    
+    if (refreshToken) {
+      try {
+        // Extract base URL from the current request URL
+        const urlObj = new URL(url);
+        const baseUrl = `${urlObj.protocol}//${urlObj.host}`;
+        
+        // Attempt to refresh the access token
+        const refreshResponse = await fetch(`${baseUrl}/api/auth/refresh`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ refreshToken })
+        });
+
+        if (refreshResponse.ok) {
+          const refreshData = await refreshResponse.json();
+          
+          if (refreshData.success && refreshData.accessToken) {
+            // Store the new access token
+            setAccessToken(refreshData.accessToken);
+            
+            // Retry the original request with the new token
+            response = await fetch(url, {
+              ...options,
+              credentials: 'include',
+              headers: buildHeaders(refreshData.accessToken)
+            });
+            
+            return response;
+          }
+        }
+      } catch (error) {
+        console.error('Error refreshing token:', error);
+      }
+    }
+    
+    // If refresh failed or no refresh token, clear tokens
+    clearAllTokens();
+  }
+
+  return response;
 }
 
 export interface Note {
