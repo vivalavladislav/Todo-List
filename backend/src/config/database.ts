@@ -113,7 +113,7 @@ export class Database {
 
             // Create a welcome note for the new user
             const welcomeNote = {
-                payload: `Hello, dear 👋 Welcome to the notes app which I created and git hub copilot coded. Please try to break the app and give me feedback at details-sinking-5g@icloud.com. Enjoy! 🌊 \nPS. At the moment the site works well on desktop and not so well on the mobile. Apologies.`,
+                payload: `Hello, dear 👋 Welcome to the notes app which I created and git hub copilot coded. Please try to break the app and give me feedback at details-sinking-5g@icloud.com. Enjoy! 🌊`,
                 userId: result.insertedId.toString(),
                 createdAt: new Date(),
                 updatedAt: new Date()
